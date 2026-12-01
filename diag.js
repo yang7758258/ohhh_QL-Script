@@ -1,55 +1,33 @@
 /*
- * QX 链路诊断
- * 被调起就弹通知，告诉你：脚本能不能跑、参数读到没、请求长什么样。
+ * QX 链路诊断 —— 命中必弹通知，不做任何静默
  */
-
 var info = [];
-function add(k, v) { info.push(k + ': ' + String(v).slice(0, 90)); }
+function add(k, v) { info.push(k + ': ' + String(v).slice(0, 80)); }
 
-add('时间', new Date().toLocaleString('zh-CN'));
-
-try {
-  add('客户端', typeof $task !== 'undefined' ? 'QX' : 'other');
-} catch (e) { add('客户端', 'ERR'); }
-
-try {
-  add('$request', typeof $request !== 'undefined' ? 'YES' : 'NO');
-  add('$response', typeof $response !== 'undefined' ? 'YES' : 'NO');
-} catch (e) {}
+add('时间', new Date().toLocaleTimeString('zh-CN'));
+add('$request', typeof $request !== 'undefined' ? '有' : '无');
+add('$response', typeof $response !== 'undefined' ? '有' : '无');
 
 try {
   if (typeof $request !== 'undefined' && $request) {
-    add('URL', String($request.url || ''));
-    add('方法', String($request.method || ''));
+    add('域名', String($request.url || '').split('/')[2] || '?');
     var h = $request.headers || {};
-    var n = 0, hasCookie = 'NO';
+    var n = 0, ck = '无';
     for (var k in h) {
       if (Object.prototype.hasOwnProperty.call(h, k)) {
         n++;
-        if (String(k).toLowerCase() === 'cookie') hasCookie = 'YES';
+        if (String(k).toLowerCase() === 'cookie') ck = String(h[k]).length + '字符';
       }
     }
     add('头数', n);
-    add('有Cookie', hasCookie);
-    add('UA', String(h['User-Agent'] || h['user-agent'] || '').slice(0, 60));
+    add('Cookie', ck);
   }
-} catch (e) { add('reqErr', e.message); }
+} catch (e) { add('e1', e.message); }
 
 try {
-  if (typeof $environment !== 'undefined') {
-    add('sourcePath', String($environment.sourcePath || '').slice(-50));
-  } else {
-    add('$environment', '无');
-  }
-} catch (e) {}
+  add('路径', typeof $environment !== 'undefined' ? String($environment.sourcePath || '').slice(-30) : '无env');
+} catch (e) { add('e2', e.message); }
 
-try {
-  $prefs.setValueForKey('ok', 'sgqx.test');
-  add('存储', $prefs.valueForKey('sgqx.test') === 'ok' ? 'OK' : 'FAIL');
-} catch (e) { add('存储', 'ERR'); }
-
-try {
-  $notify('✅ QX诊断·重写已生效', info[2] ? info[2] : '', info.join('\n'));
-} catch (e) {}
+try { $notify('🔔 QX命中', info[3] || '', info.join('\n')); } catch (e) {}
 
 $done({});
