@@ -1,0 +1,134 @@
+{
+  "id": "sgqx.quanx.sub",
+  "name": "淘宝闪购 QX 取 CK",
+  "author": "@yang7758258",
+  "icon": "",
+  "repo": "https://github.com/yang7758258/ohhh_QL-Script",
+  "apps": [
+    {
+      "id": "sgqx_quanx",
+      "name": "淘宝闪购 · QX 自动取 CK",
+      "keys": [
+        "chavy_sgqx_quanx_mode",
+        "chavy_sgqx_quanx_qlurl",
+        "chavy_sgqx_quanx_qlid",
+        "chavy_sgqx_quanx_qlsecret"
+      ],
+      "settings": [
+        {
+          "id": "chavy_sgqx_quanx_enable",
+          "name": "总开关",
+          "val": true,
+          "type": "boolean",
+          "desc": "关闭后脚本只放行请求，不抓取也不推送"
+        },
+        {
+          "id": "chavy_sgqx_quanx_mode",
+          "name": "同步方式",
+          "val": "ql",
+          "type": "selects",
+          "items": [
+            "ql",
+            "http",
+            "both"
+          ],
+          "desc": "ql = 写青龙环境变量；http = 发 Webhook；both = 两边都发"
+        },
+        {
+          "id": "chavy_sgqx_quanx_qlurl",
+          "name": "青龙地址",
+          "val": "",
+          "type": "text",
+          "placeholder": "http://你的青龙:5700",
+          "desc": "青龙面板根地址，不要带结尾斜杠"
+        },
+        {
+          "id": "chavy_sgqx_quanx_qlid",
+          "name": "青龙 Client ID",
+          "val": "",
+          "type": "text",
+          "placeholder": "应用设置 → 新建应用 → Client ID",
+          "desc": "权限只需勾选「环境变量」"
+        },
+        {
+          "id": "chavy_sgqx_quanx_qlsecret",
+          "name": "青龙 Client Secret",
+          "val": "",
+          "type": "text",
+          "placeholder": "同一应用的 Client Secret",
+          "desc": "只存在你本机 BoxJs，不会随订阅外发"
+        },
+        {
+          "id": "chavy_sgqx_quanx_qlname",
+          "name": "写入的变量名",
+          "val": "SHANGOU_CK",
+          "type": "text",
+          "desc": "与青龙签到脚本读取的名字一致，一般不用改"
+        },
+        {
+          "id": "chavy_sgqx_quanx_qlmode",
+          "name": "多账号写入方式",
+          "val": "merge",
+          "type": "selects",
+          "items": [
+            "merge",
+            "replace"
+          ],
+          "desc": "merge = 按 unb 合并，保留其它账号；replace = 整条覆盖"
+        },
+        {
+          "id": "chavy_sgqx_quanx_hook",
+          "name": "Webhook 地址",
+          "val": "",
+          "type": "text",
+          "placeholder": "https://example.com/sgqx",
+          "desc": "同步方式含 http 时必填"
+        },
+        {
+          "id": "chavy_sgqx_quanx_hooktoken",
+          "name": "Webhook 令牌",
+          "val": "",
+          "type": "text",
+          "placeholder": "可留空",
+          "desc": "会放进请求头 X-SGQX-Token"
+        },
+        {
+          "id": "chavy_sgqx_quanx_interval",
+          "name": "附属字段最小间隔（秒）",
+          "val": 180,
+          "type": "number",
+          "desc": "_m_h5_tk / tfstk 轮转时不重复推送的窗口"
+        },
+        {
+          "id": "chavy_sgqx_quanx_refreshhours",
+          "name": "全量刷新周期（小时）",
+          "val": 6,
+          "type": "number",
+          "desc": "身份没变时，多久推一次完整 Cookie"
+        },
+        {
+          "id": "chavy_sgqx_quanx_alert",
+          "name": "异常通知",
+          "val": 1,
+          "type": "number",
+          "desc": "1 = 抓取不合格或同步失败时弹通知；0 = 静默"
+        }
+      ],
+      "author": "@yang7758258",
+      "repo": "https://github.com/yang7758258/ohhh_QL-Script",
+      "script": "",
+      "icons": []
+    }
+  ],
+  "onInstall": {
+    "title": "顺便装重写？",
+    "message": "本订阅配套一份 Quantumult X 重写（在淘宝闪购/饿了么 App 打开活动页时抓取登录态）。现在安装吗？",
+    "install": {
+      "Surge": "",
+      "QuanX": "quantumult-x:///add-resource?remote-resource=%7B%22rewrite_remote%22%3A%5B%22https%3A%2F%2Fraw.githubusercontent.com%2Fyang7758258%2Fohhh_QL-Script%2Fmain%2Fsgqx.rewrite.conf%2Ctag%3D%E6%B7%98%E5%AE%9D%E9%97%AA%E8%B4%AD%E5%8F%96CK%2Cupdate-interval%3D86400%2Copt-parser%3Dfalse%2Cenabled%3Dtrue%22%5D%7D",
+      "Loon": "",
+      "Shadowrocket": "",
+      "Stash": ""
+    }
+  }
+}
