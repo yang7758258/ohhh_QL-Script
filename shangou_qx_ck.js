@@ -30,17 +30,9 @@
  * ================================================================== */
 
 var CONFIG = {
-  mode: '',
-  qlUrl: '',
-  qlId: '',
-  qlSecret: '',
-  qlName: 'SHANGOU_CK',
-  qlMode: 'merge',
-  hook: '',
-  hookToken: '',
-  interval: 180,
-  refreshHours: 6,
-  alert: 1
+  mode: '', qlUrl: '', qlId: '', qlSecret: '', qlName: 'SHANGOU_CK',
+  qlMode: 'merge', hook: '', hookToken: '',
+  interval: 180, refreshHours: 6, alert: 1
 };
 
 /* ==================================================================
@@ -116,10 +108,15 @@ function notify(title, subtitle, body) {
 }
 
 function warnOnce(kind, subtitle, body) {
+  warnOnceRate(kind, WARN_INTERVAL_MS, subtitle, body);
+}
+
+// warnOnceRate 按指定间隔节流
+function warnOnceRate(kind, intervalMs, subtitle, body) {
   var key = K_WARN + kind;
   var now = Date.now();
   var last = Number(readStore(key) || 0);
-  if (now - last < WARN_INTERVAL_MS) return;
+  if (now - last < intervalMs) return;
   writeStore(String(now), key);
   notify('闪购取CK', subtitle, body);
 }
@@ -397,13 +394,17 @@ function pathOf(url) {
 }
 
 // collect 从一次响应里取出「账号 + 真机令牌 + 合并后的 Cookie」
-// 是否属于要抓的域名：饿了么全系（Cookie 会分散在这些域上）
+// 是否属于要抓的域名。
+// 依据：青龙里现有的 SHANGOU_CK 含 _tb_token_ / sgcookie / x5check_ele / __ebg_uid / UTUSER
+// 这些字段来自淘宝系域名；而 waimai-guide.ele.me 的 /h5/ 请求只带会话票据。
+// 所以 ele.me 与 taobao.com 两条线都要收，攒齐后再推。
 function isCaptureHost(host) {
   var h = String(host || '').toLowerCase();
   if (!h) return false;
   if (h === CAPTURE_HOST) return true;
-  // *.ele.me 全部收，Cookie 可能在主站或子域
-  return /(^|\.)ele\.me$/.test(h);
+  if (/(^|\.)ele\.me$/.test(h)) return true;
+  if (/(^|\.)taobao\.com$/.test(h)) return true;
+  return false;
 }
 
 function collect(req, res) {
@@ -452,7 +453,14 @@ function collect(req, res) {
   if (list.length) {
     try {
       writeStore(cookieStr, K_ACC);
-      writeStore(JSON.stringify({ device: devMerged, at: Date.now(), unb: cookieValue(merged, 'unb') || '' }), K_ACC_META);
+      var prevMeta = loadAccMeta();
+      var hosts = prevMeta.hosts || {};
+      var names = [];
+      for (var q = 0; q < list.length; q++) if (list[q].name) names.push(list[q].name);
+      hosts[host] = { names: names.slice(0, 12), at: Math.floor(Date.now() / 1000), len: cookieStr.length };
+      writeStore(JSON.stringify({
+        device: devMerged, at: Date.now(), unb: cookieValue(merged, 'unb') || '', hosts: hosts
+      }), K_ACC_META);
     } catch (e) { /* 存储失败不影响本次 */ }
   }
 
@@ -510,13 +518,15 @@ function validate(hit) {
   var problems = [];
   var missing = [];
   var cookie = hit.cookie || '';
-  if (cookie.length < 200) problems.push('Cookie 过短（' + cookie.length + ' 字符）');
+  // 依据青龙现有 CK：真实长度 1080–1265 字符，字段 15–19 个。
+  // 门槛设 400，避免收进只有会话票据的半截 Cookie。
+  if (cookie.length < 400) problems.push('Cookie 过短（' + cookie.length + ' 字符，需 ≥400）');
   for (var i = 0; i < REQUIRED_COOKIES.length; i++) {
     var name = REQUIRED_COOKIES[i];
     if (cookieGet(hit.list, name) === undefined) { problems.push('缺少 ' + name); missing.push(name); }
   }
   if (!hit.device['x-umt']) problems.push('未抓到 x-umt');
-  problems.ready = missing.length === 0 && cookie.length >= 200;
+  problems.ready = missing.length === 0 && cookie.length >= 400;
   problems.missing = missing;
   return problems;
 }
@@ -817,14 +827,13 @@ function main() {
       problems: problems, missing: problems.missing, ready: ready, mode: CONFIG.mode || 'local'
     }), K_DEBUG);
 
-    // 还没攒齐：静默等待后续请求补齐，只在攒了 15 分钟还缺时才提醒一次
+    // 还没攒齐：继续累积，但节流提醒（10 分钟一次），让你看得见进度
     if (!ready) {
-      var meta = loadAccMeta();
-      var waited = meta.at ? (Date.now() - Number(meta.at)) : 0;
       var kinds = (problems.missing || []).join('、');
-      if (CONFIG.alert && waited > 15 * 60 * 1000) {
-        warnOnce('accum', '还没攒齐（缺 ' + (kinds || '字段') + '）',
-          '请在 App 内多进几个页面（首页、我的、闪购、幸运星），让 Cookie 补齐。当前 ' + hit.cookie.length + ' 字符。');
+      var acc = loadAccMeta();
+      if (CONFIG.alert) {
+        warnOnceRate('accum', 10 * 60 * 1000, '累积中（' + hit.cookie.length + ' 字符）',
+          '还缺 ' + (kinds || '字段') + '；已收取 ' + (acc.hosts ? Object.keys(acc.hosts).length : 1) + ' 个域名的 Cookie。继续逛 App 各页面即可。');
       }
       return finish();
     }
@@ -911,6 +920,7 @@ if (typeof __SGQX_TEST__ !== 'undefined') {
     scrub: scrub,
     isCaptureHost: isCaptureHost,
     loadAccum: loadAccum,
+    loadAccMeta: loadAccMeta,
     clearAccum: clearAccum,
     BOX_KEY: BOX_KEY,
     parseQuery: parseQuery,
