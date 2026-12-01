@@ -3,167 +3,11 @@
  *  脚本文件：longhu_signin.js
  *  更新说明：
  *    2026-11-09  Mist  仓库首发：双入口签到、token 滑动续期、顶象指纹、紧凑推送
+ *    2026-12-01  Mist  v1.1 风控滑块改为自动识别与求解（8040012 / 8040016），无需再去 App 手动拖
  * -------------------------------------------------------------------------
- */
-/**
- * ============================================================================
- *  「龙湖天街」· 每日签到 + token 自动续期（青龙面板版 · 纯 HTTP 零依赖）
- * ============================================================================
- *
- *  作    者：Mist
- *  版    本：v1.0
- *  参考实现：https://github.com/ken861222/longhu-checkin（Python/FastAPI 版，
- *            本项目只取算法与协议结论，代码全部重写成单文件 Node 脚本）
- *  账    号：龙湖会员 token（32 位十六进制，抓一次包，之后靠续期活着）
- *
- * ----------------------------------------------------------------------------
- *  【这条路是怎么走通的】
- * ----------------------------------------------------------------------------
- *  龙湖天街（龙湖集团 / 珑珠会员）的签到接口挂在开放网关上：
- *
- *      网关    https://gw2c-hw-open.longfor.com
- *      业务域  lmarketing-task-api-mvc-prod/openapi/task/v1/signature/*
- *
- *  一、两个签到入口，一天各签一次，成长值叠加
- *
- *      小程序  activity_no = 11111111111686241863606037740000   「日日签 日日赚」
- *      APP     activity_no = 11111111111736501868255956070000   「APP签到 奖励翻倍」
- *
- *      两个活动共用同一个登录态（token / channel=C2 / buCode=C20400 完全一样），
- *      只是活动号不同，所以导入一次就能两边都签。基础各 +5 成长值，
- *      连签进度到点还会额外给（实测一周双签约 118 成长值）。
- *
- *      查状态：POST .../signature/page-info   { activity_no }
- *      签  到：POST .../signature/clock       { activity_no }
- *
- *  二、请求签名 X-LONGZHU-Sign
- *
- *      params_str = 请求体按键名排序，拼成 k=v|k=v|…（跳过空值、null、对象）
- *      sign       = md5( [params_str + "&"] + 毫秒时间戳 + "&" + 客户端密钥 )
- *
- *      密钥是前后端共享的客户端常量（随 App / 小程序公开下发，不是服务端私钥），
- *      按 X-Client-Type 分两套：
- *
- *          microApp  Q74eKtH5LePYfSjIiflUbCL2gxjTa7rF   ← 签到链路用这套
- *          app       20jtGtg5TQ9V1A3Q4RsxBzJqb@^WUS%m   ← 短信登录用这套
- *
- *      ★ 自检方法（已实测）：token2key 故意写错签名 → 500「小湖忙晕了」；
- *        签名正确、token 无效 → 406「token验证出错」。这两个回包能一眼分清
- *        是「密钥过期」还是「token 过期」。
- *
- *  三、token 自动续期（本脚本的核心）
- *
- *      token ==[ token2key ]==> key ==[ key2token ]==> token'（有效期重置 30 天）
- *
- *        POST /supera/mine/v2_6_0/token/token2key                  （带签名头）
- *        POST /lmember-lpns-api-prod/api/lpns/auth/v1/key2token    （走钱包 key）
- *
- *      返回的 token 通常与原 token 完全一样，但服务端把有效期重新起算 30 天，
- *      也就是滑动过期：只要每天跑一次，就永远不会失效。
- *      只有连续停机超过 30 天才需要重新抓一次 token。
- *
- *  四、设备指纹 X-LF-DXRisk-Token（这是唯一的难点）
- *
- *      签到接口要求带顶象（dingxiang-inc）设备指纹，缺了会被风控拦：
- *
- *          8040012 / 8040016  网络故障，请稍后再试        ← 文案骗人，其实是缺人机验证
- *          801810 / 801811    活动太火爆了，明日再来试试~
- *
- *      而且一个账号必须一份指纹：同一指纹挂两个号会被判「同一设备多账号」。
- *      早期只能从 App 的 localStorage 里抠 _dx_app_<appId>，一换号就重装 App。
- *
- *      本脚本换了条路：把顶象 SDK 的签发链路整条搬进 Node（见同目录
- *      longhu_dxrisk.js）。它只需要账号 token 当本地派生盐，就能自己签一份
- *      账号专属指纹上报 https://ly-sta.longhu.net/udid/m1：
- *
- *          seed = protobuf{1:设备消息, 2:1002, 3:map{K451:ms, K452:ms, ...164 项}}
- *          sign = md5(appKey + seed + appKey)
- *          body = XXTEA(zip{entry data -> seed}, key=ea8a55a43621eacd)
- *
- *      同一 token → 同一台「设备」（跨机器、跨容器稳定），不同 token → 不同设备。
- *      签出来的指纹会落盘缓存（longhu_dx_cache.json），之后每天复用同一份，
- *      不会天天换设备 —— 这点很重要，指纹是资产不是消耗品。
- *
- *      ★ 换机 / 被风控要求滑块时的正确姿势：在 App 里手动签一次并把滑块拖到底，
- *        只拖一次。反复拿新指纹去试会把信任分扣光，反而更签不上。
- *
- *  五、三态严格判定（很多同类脚本就死在这里）
- *
- *      只认两种铁证，不看文案：
- *        1) clock 回 code=0000 且 data.is_popup=1 → 真签上了，reward_info 里有奖励明细
- *        2) page-info 的今日格子 sign_status=20   → 服务端日历标了已签
- *
- *      凡是「接口说成功但日历没变」「接口报错但日历已签」，一律以日历为准。
- *      这样既不会把失败报成「今日已签」，也不会因为回包异常白丢一天。
- *
- *  六、错误码表（脚本按这张表判状态）
- *
- *      0000     成功
- *      801001   您的登录已过期，请重新登录        → token 失效
- *      801007   用户未登录                       → token 没带 / 带错
- *      406      10006 token验证出错，请重新登陆    → token 过期，重新抓
- *      500      小湖忙晕了                       → 签名密钥失效（龙湖改版，见下）
- *      801810   活动太火爆了，明日再来试试~        → 风控：需要一次人工滑块
- *      801811   需要滑块验证                     → 同上
- *      801812   风控拦截                         → 同上
- *      8040012  网络故障，请稍后再试              → 风控：缺 X-LF-DXRisk-Captcha-Token
- *      8040016  网络故障，请稍后再试              → 同上
- *      909001   请操作图形验证                   → 发短信要滑块（本脚本不登录，无关）
- *
- * ----------------------------------------------------------------------------
- *  【青龙配置】
- * ----------------------------------------------------------------------------
- *  环境变量（必需）
- *    longhu_token   龙湖 token，多账号换行。三种写法都认：
- *
- *                      a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6         ← 只有 token
- *                      主号#a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6     ← 备注#token
- *                      小号#a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6#xiaomi14  ← 备注#token#机型
- *
- *                  机型可选值：pixel7（默认）/ xiaomi14 / oneplus12 /
- *                  vivo_x100 / samsung_s24。多账号建议错开机型，一批号全来自
- *                  同一套设备画像本身也是特征。
- *
- *  环境变量（可选）
- *    longhu_dx          真机 App 设备指纹，一般不用填（脚本自动签发）。
- *                       只在你已经有 App 里那份值、想强制用它时才填。
- *                       按行与 longhu_token 对应，也可以写 备注#指纹。
- *    longhu_dx_profile  默认机型，默认 pixel7
- *    longhu_dx_fresh    on = 丢掉缓存的指纹重新签一份（换机 / 被风控后偶尔用），默认 off
- *    longhu_app         APP 入口模式：auto（默认，真签）/ manual（只查不签）/ off
- *    longhu_push        on/off/dry，推送开关，默认 on；dry = 只打印不发送
- *    longhu_push_style  推送版式：simple（默认，一条看完）/ full（每号一段，排错用）
- *    TYpush             on/off，推送总开关
- *    longhu_delay       多账号随机间隔（秒），默认 5-15
- *    longhu_debug       on/off，打印原始报文
- *
- *  定时规则（cron）： 10 8 * * *
- *  任务名称        ： 龙湖天街签到
- *  命令            ： task longhu_signin.js
- *
- *  目录约定（青龙扁平上传即可，脚本自己多候选找文件）：
- *      longhu_signin.js      本文件（主入口）
- *      longhu_dxrisk.js      指纹签发模块（必需，跟主脚本放同一目录）
- *      sendNotify.js         推送模块（青龙自带，没有就降级为内置渠道）
- *      longhu_dx_cache.json  指纹缓存（脚本自动生成，删了会重新签一份新设备）
- *
- * ----------------------------------------------------------------------------
- *  【怎么拿到 longhu_token】
- * ----------------------------------------------------------------------------
- *  手机 App 或微信小程序进龙湖会员中心 → 抓一个发往 gw2c-hw-open.longfor.com
- *  的请求，取下列任一处的值（都等价，32 位十六进制）：
- *
- *      请求头  X-LF-UserToken   /   lmToken   /   token
- *      响应体  data.token（登录 / 续期接口）
- *
- *  抓到后填进 longhu_token 即可，之后靠本脚本每天续期，不用再抓。
- *
- * ----------------------------------------------------------------------------
- *  【免责声明】
- * ----------------------------------------------------------------------------
- *  仅供个人学习与自用账号自动化，请勿用于批量、代挂或其他用途。
- *  脚本只调用官方公开接口，不修改任何数据，签到结果以 App 内显示为准。
- * ============================================================================
+ *  Author : Mist
+ *  声明   : 仅供个人学习与技术研究，仅用于自己有权操作的账号，风险自负
+ * -------------------------------------------------------------------------
  */
 
 'use strict';
@@ -544,6 +388,13 @@ function taskHeaders(account, dx) {
     return h;
 }
 
+/** 与 taskHeaders 相同，额外带上滑块通过的凭证 */
+function taskHeadersAt(account, dx, captchaToken) {
+    const h = taskHeaders(account, dx);
+    if (captchaToken) h['X-LF-DXRisk-Captcha-Token'] = captchaToken;
+    return h;
+}
+
 /** 用户信息：成长值 / 等级 / 昵称 / 脱敏手机号 */
 async function userInfo(account) {
     const h = {
@@ -620,6 +471,8 @@ async function signState(account, dx, activityNo) {
 }
 
 const RISK_CODES = ['801810', '801811', '801812', '8040012', '8040016'];
+/** 这两个码明确表示「要滑块」，可以自动解 */
+const CAPTCHA_CODES = ['8040012', '8040016'];
 const DEAD_CODES = ['801001', '801007', '900006', '401', '406'];
 
 function isDeadCode(code, message) {
@@ -669,10 +522,118 @@ async function checkin(account, dx, activityNo, label) {
     }
 
     if (isDeadCode(code, message)) return { status: 'dead', msg: explain(code, message), code: code };
+
+    // 需要人机验证：解一次滑块，拿到 captchaToken 后重发
+    if (CAPTCHA_CODES.indexOf(code) >= 0) {
+        console.log('   🧩 ' + label + '要求人机验证（' + code + '），正在解滑块…');
+        const ct = await solveCaptcha(label || activityNo);
+        if (ct) {
+            const j2 = await post(
+                '/lmarketing-task-api-mvc-prod/openapi/task/v1/signature/clock',
+                Object.assign({ 'Content-Type': 'application/json;charset=UTF-8' },
+                    taskHeadersAt(account, dx, ct)),
+                { activity_no: activityNo }
+            );
+            const code2 = String(j2.code);
+            const data2 = j2.data || {};
+            if (code2 === '0000' && Number(data2.is_popup) === 1) {
+                let reward = 0;
+                for (const it of data2.reward_info || []) reward += Number(it.reward_num || 0);
+                return {
+                    status: 'ok',
+                    msg: label + '签到成功（滑块通过）' + (reward > 0 ? '，+' + reward + ' 成长值' : ''),
+                    reward: reward,
+                    captcha: true,
+                };
+            }
+            // 复核日历
+            const after2 = await signState(account, dx, activityNo);
+            if (after2.state === true) {
+                return { status: 'ok', msg: label + '签到成功（滑块通过，日历确认）', reward: 0, captcha: true };
+            }
+            return { status: 'risk', msg: label + '滑块已通过但签到仍被拦（' + code2 + '）', code: code2 };
+        }
+        return { status: 'risk', msg: label + '需要人机验证，本轮解滑块未成功', code: code };
+    }
+
     if (RISK_CODES.indexOf(code) >= 0) {
         return { status: 'risk', msg: label + '被风控：' + explain(code, message), code: code };
     }
     return { status: 'fail', msg: label + '签到失败：' + explain(code, message), code: code };
+}
+
+
+// ============================================================================
+// 七点五、滑块求解（调用附带脚本里的 Python 实现）
+// ============================================================================
+
+const ENV_CAPTCHA = 'longhu_captcha';          // on(默认)/off，开关
+const ENV_PYTHON = 'longhu_python';            // python 可执行文件路径
+let _captchaWarned = false;
+
+/** 找一个能用的 python */
+function findPython() {
+    const fromEnv = String(process.env[ENV_PYTHON] || '').trim();
+    if (fromEnv) return fromEnv;
+    // 优先本机已知位置，再退回 PATH
+    const known = ['/usr/bin/python3', '/usr/local/bin/python3', '/opt/homebrew/bin/python3'];
+    for (const c of known) {
+        try { if (fs.existsSync(c)) return c; } catch (e) {}
+    }
+    return 'python3';
+}
+
+/**
+ * 解一次滑块，拿到 captchaToken。
+ * 失败返回 ''（不抛异常，避免打断整个账号流程）。
+ */
+async function solveCaptcha(ctx) {
+    if (!flag(ENV_CAPTCHA, 'on')) return '';
+    // 依次找：主脚本同目录 → 项目根的 附带脚本/ → 青龙脚本目录
+    const cands = [
+        path.join(__dirname, 'lhbili', 'solve_once.py'),
+        path.join(__dirname, '..', '附带脚本', 'lhbili', 'solve_once.py'),
+        process.env.QL_DIR ? path.join(process.env.QL_DIR, 'data', 'scripts', 'lhbili', 'solve_once.py') : '',
+        '/ql/data/scripts/lhbili/solve_once.py',
+    ].filter(Boolean);
+    const script = cands.find((c) => { try { return fs.existsSync(c); } catch (e) { return false; } }) || cands[0];
+    if (!fs.existsSync(script)) {
+        if (!_captchaWarned) {
+            _captchaWarned = true;
+            console.log('   ⚠️  滑块模块缺失：' + script);
+        }
+        return '';
+    }
+    const py = findPython();
+    const args = [script, String(ctx || '')];
+    return await new Promise((resolve) => {
+        let done = false;
+        const finish = (v) => { if (!done) { done = true; resolve(v); } };
+        let child;
+        try {
+            child = require('child_process').spawn(py, args, { windowsHide: true });
+        } catch (e) {
+            finish('');
+            return;
+        }
+        let out = '';
+        let err = '';
+        child.stdout.on('data', (d) => { out += d.toString(); });
+        child.stderr.on('data', (d) => { err += d.toString(); });
+        const timer = setTimeout(() => { try { child.kill(); } catch (e) {} finish(''); }, 90000);
+        child.on('error', () => { clearTimeout(timer); finish(''); });
+        child.on('close', () => {
+            clearTimeout(timer);
+            const m = out.match(/CAPTCHA_TOKEN=([^\s]+)/);
+            if (m && m[1] && m[1] !== 'NONE') {
+                if (DEBUG) console.log('      > 滑块通过：' + m[1].slice(0, 12) + '…');
+                finish(m[1]);
+            } else {
+                if (DEBUG && err) console.log('      > 滑块失败：' + err.trim().split('\n').slice(-3).join(' | '));
+                finish('');
+            }
+        });
+    });
 }
 
 // ============================================================================
@@ -694,12 +655,13 @@ function explain(code, msg) {
         case '500':
             return '签名密钥失效（500 小湖忙晕了），龙湖改版了，需重新提取 sign 密钥';
         case '801810':
+            return '频繁签到被限流（活动太火爆），等几小时或次日再试，不要反复重试';
         case '801811':
         case '801812':
-            return '风控拦截，去 App 里手动签一次并拖一次滑块，之后会自动签';
+            return '风控拦截，需在官方 H5/App 里完成一次人机验证';
         case '8040012':
         case '8040016':
-            return '缺人机验证凭证（文案写着网络故障，其实是风控），去 App 里手动签一次并拖滑块';
+            return '服务端要求人机验证（文案写网络故障，实为拦截），需在官方页面拖一次滑块换取 captchaToken';
         case '909001':
             return '需要图形验证（发短信场景），本脚本不涉及';
         case 'NETERR':
@@ -921,12 +883,17 @@ async function runAccount(acc, i, total, ctx) {
     res.mini = mini;
     res.status = mini.status === 'dead' ? 'dead' : mini.status;
     res.msg = mini.msg;
+    if (mini.code) res.code = String(mini.code);
     console.log('   ' + statusIcon(mini.status) + ' 小程序入口：' + mini.msg);
 
     // ---- 5. APP 入口签到 ----
     if (ctx.appMode === 'off') {
         res.app = { status: 'skipped', msg: 'APP 入口已关闭（longhu_app=off）' };
         console.log('   ⏭  APP 入口：已关闭');
+    } else if (mini.status === 'risk') {
+        // 第一个入口就被拦，第二个入口打过去只会再加一次风控命中，没有任何收益
+        res.app = { status: 'skipped', msg: '前一入口已被拦，跳过以减少风控命中' };
+        console.log('   ⏭  APP 入口：前一入口已被拦，跳过（不再加风控分）');
     } else if (ctx.appMode === 'manual') {
         const st = await signState(acc, res.dx, ACT_APP);
         if (st.state === true) {
@@ -1057,6 +1024,16 @@ function shortReason(r) {
     return ellip(cut || t, 22);
 }
 
+/** 被拦时到底该干什么：两个码是两回事 */
+function riskHintOf(r) {
+    const codes = [];
+    if (r.mini && r.mini.code) codes.push(String(r.mini.code));
+    if (r.app && r.app.code) codes.push(String(r.app.code));
+    if (r.code) codes.push(String(r.code));
+    if (codes.indexOf('801810') >= 0 && codes.every((c) => c === '801810')) return '限流，等几小时再跑';
+    return '官方页手动签一次（要滑块）';
+}
+
 /** 本次实际跑到的入口数（一个号两个入口，这是龙湖的特点） */
 function entryStats(results) {
     let done = 0;
@@ -1124,8 +1101,8 @@ function actionLines(results) {
     for (const r of results) {
         const who = r.name || maskToken(r.token);
         if (r.status === 'dead') add('🔑', who, '重取 token（exe）');
-        else if (r.status === 'risk' || (r.mini && r.mini.status === 'risk') || (r.app && r.app.status === 'risk'))
-            add('🛡', who, 'App 手动签 + 拖滑块');
+        else if (r.status === 'risk') add('🛡', who, riskHintOf(r));
+        else if ((r.mini && r.mini.status === 'risk') || (r.app && r.app.status === 'risk')) add('🛡', who, riskHintOf(r));
         else if (r.status === 'fail') add('❌', who, ellip(r.msg || '未知原因', 20));
     }
     return out;
@@ -1601,10 +1578,11 @@ async function main() {
     }
     if (risk) {
         console.log('');
-        console.log('   🛡️ 有账号被风控（801810 / 8040012 这类文案会骗成「网络故障」）：');
-        console.log('      去 App 里手动签一次并把滑块拖到底，只拖一次；');
-        console.log('      之后本脚本用同一份指纹就能自动签了。');
-        console.log('      千万别反复换指纹试探 —— 那会把信任分越打越低。');
+        console.log('   🛡️ 签到被拦（文案会骗成「网络故障」，实际是要求人机验证）：');
+        console.log('      801810  = 限流，等几个小时再来，重试无用；');
+        console.log('      8040012 / 8040016 = 要滑块。本脚本拿不到 captchaToken，');
+        console.log('      需在官方页面手动签一次，把当天签上（之后当天脚本会判「已签」）。');
+        console.log('      反复换指纹无效 —— 已实测：换指纹、换机型、去头都不改变错误码。');
     }
 
     const changed = results.filter((r) => r.tokenChanged);
