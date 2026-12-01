@@ -1,22 +1,16 @@
 # 龙湖天街 签到脚本（青龙面板版）
 
+<!-- ----------------------------------------------------------------------
+  项目名称：龙湖天街（每日签到 + token 续期）
+  脚本文件：README-龙湖天街签到.md
+  更新说明：
+    2026-11-09  Mist  仓库首发：双入口签到、token 滑动续期、顶象指纹、紧凑推送
+    2026-12-01  Mist  v1.1 风控滑块改为自动求解；补充滑块机制与常见问题
+ ------------------------------------------------------------------------- -->
+
 > 每日自动签「小程序」+「APP」两个入口，token 每天自动续期 30 天，导入一次凭据后不用再抓包。
 > 参考实现：ken861222/longhu-checkin（Python/FastAPI 版，https://github.com/ken861222/longhu-checkin），
 > 本项目只取算法与协议结论，代码全部重写成单文件 Node 脚本，零第三方依赖。
-
-**从仓库下载这几个就够跑：**
-
-```text
-longhu_signin.js            主脚本（必需）
-longhu_dxrisk.js            指纹模块（必需，主脚本 require 它）
-sendNotify.js               推送模块（青龙自带同名文件时可跳过）
-```
-
-**要取 token 再拿一个：**`龙湖取Token.exe`（手机号 + 短信验证码，无需抓包）或 `grab_longhu_token.js`（从 HAR/cURL 抠）。
-
-> 部署到青龙：脚本管理 → 新建两个文件（`longhu_signin.js`、`longhu_dxrisk.js`）→ 环境变量填 `longhu_token` → 定时任务 `10 8 * * *`。详见第五节。
->
-> ⚠️ `longhu_dx_cache.json`（指纹缓存）、`longhu_token.json`（token 账本）、`取Token-设置.json`（含青龙密码）、`取Token-指纹.json`（手机号账本）都是**本机运行产物，含敏感数据，不要提交、不要外传**。
 
 ---
 
@@ -27,17 +21,14 @@ sendNotify.js               推送模块（青龙自带同名文件时可跳过�
 | 主脚本 | `longhu_signin.js` | 入口：续期 → 指纹 → 双入口签到 → 资料 → 推送 |
 | 指纹模块 | `longhu_dxrisk.js` | 顶象设备指纹签发（必需，主脚本 require 它） |
 | 推送模块 | `sendNotify.js` | 青龙推送，勿改（青龙自带同名文件时优先用青龙的） |
+| 滑块求解 | `lhbili/` | 解风控人机验证（第三方 MIT 原样引入，见目录内 README） |
 | 取 Token 工具 | `龙湖取Token.exe` | **手机号 + 验证码**直接换 token，随机指纹，多号连续过 |
 | 抓包工具 | `grab_longhu_token.js` | 从 HAR / cURL 抠 token，校验后写青龙 |
-| 只读探针 | `_probe_longhu.js`（未随仓库发布） | 查续期 / 资料 / 指纹 / 今日状态，**不签到** |
-| 部署器 | `deploy_longhu.py`（未随仓库发布） | 传脚本 / 配变量 / 建定时 / 校验 / 试跑 |
-| 青龙 API | `ql.py`（未随仓库发布） | 部署器用的登录与请求封装 |
-| 指纹缓存 | `longhu_dx_cache.json` | 脚本自动生成，一账号一份指纹，别外传 |
-| 界面预览 | `预览-取Token界面.png` | exe 界面长什么样（`--shot` 渲染出来的） |
 | 本文档 | `README-龙湖天街签到.md` | 使用说明 |
-| 编译脚本 | `build.bat` | 用 `csc.exe` 把 `TakeToken.cs` 编成 exe（改完源码重编用） |
-| exe 源码 | `TakeToken.cs` | 取 Token 工具的全部源码，可直接审计 |
-| 逆向报告 | `REPORT-龙湖天街逆向.md` | 协议、签名、指纹 SDK 移植全过程与验证证据（本地文档，未随仓库发布） |
+
+> 本地开发工具（未随仓库发布）：`_probe_longhu.js`（只读探针）、`deploy_longhu.py`（一键部署）、`ql.py`（青龙 API）、`TakeToken.cs` + `build.bat`（exe 源码）、`预览-取Token界面.png`（界面预览）、`REPORT-龙湖天街逆向.md`（逆向报告）。
+>
+> ⚠️ `longhu_dx_cache.json` / `longhu_token.json` / `取Token-设置.json` / `取Token-指纹.json` 都是本机运行产物，含 token、手机号与青龙密码，**不要提交、不要外传**。
 
 ---
 
@@ -54,6 +45,8 @@ sendNotify.js               推送模块（青龙自带同名文件时可跳过�
 | `longhu_push_style` | 否 | `simple` | 推送版式：simple 紧凑一条看完 / full 每号一段（排错用） |
 | `TYpush` | 否 | `on` | 推送总开关 |
 | `longhu_delay` | 否 | `5-15` | 多账号随机间隔（秒） |
+| `longhu_captcha` | 否 | `on` | on = 遇到滑块自动解；off = 直接放弃（不改指纹、不重试） |
+| `longhu_python` | 否 | 自动探测 | 指定 python 解释器，如 `/usr/local/bin/python3` |
 | `longhu_debug` | 否 | `off` | on 打印原始报文 |
 
 示例（两个账号，机型错开）：
@@ -71,7 +64,7 @@ token 有效期 30 天且**滑动续期**，拿一次就够；只有连续停机
 
 ### 方式 A：用 exe（手机号 + 验证码，推荐，多号友好）
 
-双击 `龙湖取Token.exe`（界面长什么样见仓库根 `预览-取Token界面.png`）：
+双击 `附带脚本/取Token/龙湖取Token.exe`（界面长什么样见项目根 `预览-取Token界面.png`）：
 
 1. 填手机号（备注可留空，默认用脱敏手机号），点右边「获取验证码」；
 2. 填收到的验证码 → 回车或点「登录并校验」；
@@ -91,14 +84,14 @@ token 有效期 30 天且**滑动续期**，拿一次就够；只有连续停机
 exe 自带三个自检入口（出问题先跑它们，别猜）：
 
 ```powershell
-cd "(解压目录)"
+cd 解压目录
 .\龙湖取Token.exe --selftest "$env:TEMP\a.txt"   # 指纹/签名对拍 + 活体校验 + 布局体检
 .\龙湖取Token.exe --qltest   "$env:TEMP\b.txt"   # 真青龙上验写入语义（自建临时变量，跑完自删）
 .\龙湖取Token.exe --shot     "预览.png"            # 渲染界面 + 查越界压盖
 ```
 
 **随机指纹是怎么回事**：勾选后每个手机号分到一台独立设备（随机盐 + 随机机型），账本存在
-exe 同目录的 `取Token-指纹.json` 里——**同一个号第二次还用这台设备**，不会每次换个新机（换机会掉信任分）。
+`龙湖天街/取Token-指纹.json` 里——**同一个号第二次还用这台设备**，不会每次换个新机（换机会掉信任分）。
 真要换设备，点「换一台设备」，然后回青龙把该号的 `longhu_dx` 行同步成新指纹。
 
 > 关于滑块：参考项目说「发码首次必弹顶象滑块（`909001`）」，我实测**不成立** —— 只要带的是
@@ -117,8 +110,8 @@ exe 同目录的 `取Token-指纹.json` 里——**同一个号第二次还用�
 4. 一条命令搞定（自动抠、自动校验、自动写青龙）：
 
 ```powershell
-cd "(脚本目录)"
-node grab_longhu_token.js "D:\抓包\longhu.har" --deploy
+cd 脚本所在目录
+node grab_longhu_token.js "D:\路径\龙湖.har" --deploy
 ```
 
 没有 HAR 也能用：把抓包工具里那条请求「复制为 cURL」，存成 `curl.txt` 再传进去。
@@ -128,7 +121,7 @@ node grab_longhu_token.js "D:\抓包\longhu.har" --deploy
 ## 四、本地运行
 
 ```powershell
-cd "(脚本目录)"
+cd 脚本所在目录
 $env:longhu_token = "主号#a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6#pixel7"
 $env:longhu_push  = "dry"     # 只打印推送内容，先不真发
 node longhu_signin.js
@@ -137,7 +130,7 @@ node longhu_signin.js
 先跑只读探针（不消耗签到机会）：
 
 ```powershell
-cd "(脚本目录)"
+cd "脚本所在目录"
 node _probe_longhu.js <32位token>
 ```
 
@@ -148,7 +141,7 @@ node _probe_longhu.js <32位token>
 一键：
 
 ```powershell
-cd "(脚本目录)"
+cd "脚本所在目录"
 python deploy_longhu.py --run
 ```
 
@@ -162,10 +155,42 @@ python deploy_longhu.py --run
 
 手工部署（不想跑脚本）：
 
-1. 脚本管理 → 新建，文件名 `longhu_signin.js`，粘贴 `longhu_signin.js` 全文；
+1. 脚本管理 → 新建，文件名 `longhu_signin.js`，粘贴 `主脚本/longhu_signin.js` 全文；
 2. 同法再建一个 `longhu_dxrisk.js`（**必须**，主脚本要 require 它）；
 3. 环境变量按「二」填 `longhu_token`；
 4. 定时任务：名称 `龙湖天街签到`，命令 `task longhu_signin.js`，`10 8 * * *`。
+
+---
+
+### 滑块模块怎么部署
+
+`附带脚本/lhbili/` 整个目录要和 `longhu_signin.js` 一起放到青龙的 `/ql/data/scripts/` 下：
+
+```text
+/ql/data/scripts/
+├─ longhu_signin.js
+└─ lhbili/
+   ├─ __init__.py
+   ├─ captcha.py
+   ├─ solve_once.py
+   └─ captcha_support/
+      ├─ __init__.py
+      ├─ ac_encoder_full.py
+      ├─ decode_o_string.py
+      ├─ image_recognition_v2.py
+      ├─ restore_correct.py
+      └─ trajectory_enhanced.py
+```
+
+依赖（青龙官方镜像已自带，实测 Python 3.11 / cv2 5.0.0 / numpy 2.4.6 / Pillow 13，不用装）：
+
+```bash
+pip install opencv-python numpy Pillow requests
+```
+
+本机若是 Python 3.7，要锁版本：`pip install "opencv-python==4.6.0.66"`（更高版本已放弃 3.7）。
+
+缺依赖时脚本不会崩，只会打印 `滑块模块缺失` 并退化成原来的人工处理。
 
 ---
 
@@ -268,9 +293,33 @@ python deploy_longhu.py --run
 
 ## 七、常见问题
 
-**Q1：报 `801810 / 8040012 网络故障，请稍后再试`？**
-文案是假的，这是风控。去 App 里**手动签一次并把滑块拖到底**，只拖一次，之后脚本用同一份指纹就能自动签。
-**千万别**反复换指纹试探（天天开 `longhu_dx_fresh=on`、或反复删缓存），那会把信任分扣光，反而更签不上。
+**Q1：报 `8040012 / 8040016 网络故障，请稍后再试`？**
+
+这句文案是假的，真实含义是**服务端要求人机验证（滑块）**。
+
+**现在脚本会自动解。** 2026-12-01 已接入滑块求解模块，实测两个账号三个入口全部通过：
+
+```text
+🧩 要求人机验证（8040012），正在解滑块…
+✅ 小程序入口：签到成功（滑块通过），+5 成长值
+```
+
+之前为什么一直签不上（这轮排查的结论，已记进 REPORT 8.2）：
+
+| 试过的变量 | 结果 |
+| --- | --- |
+| 换指纹（新签发 / 旧指纹 / 全新设备 salt） | 全部 `8040012` |
+| 换机型预设（5 种） | 全部 `8040012` |
+| 完全不带 `X-LF-DXRisk-Token` | 仍然拦 |
+| 换 UA / 换 `DXRisk-Source`(1/3/5) / 换渠道（C2↔L0） | 仍然拦 |
+| 换出口 IP（香港家宽 与 青龙广州 VPS） | 两边都拦 |
+| 调用间隔 0 / 0.8 / 3 / 10 秒 | 与频率无关 |
+
+**结论：不是指纹问题，是要过滑块。**换指纹没用，别再试了。
+
+两个错误码要分清：`801810 活动太火爆` 是限流（等几小时，重试无用）；`8040012 / 8040016 网络故障` 才是要滑块。
+
+如果解滑块失败（网络抖动 / 图太糊），脚本会如实报 `需要人机验证，本轮解滑块未成功`，不会伪造成功，也不会拿错误结果去重试刷分。此时到官方页手动签一次即可。
 
 **Q2：报 `406 token验证出错` / `801001 登录已过期` / `900006`？**
 token 过期了，重新抓一个换掉。按第三节走一遍即可。
