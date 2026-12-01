@@ -30,7 +30,7 @@
  * ================================================================== */
 
 var CONFIG = {
-  mode: '',                       // ql | http | both
+  mode: '',
   qlUrl: '',
   qlId: '',
   qlSecret: '',
@@ -64,6 +64,11 @@ var K_LAST = 'sgqx.last.';        // 每账号上次回传的指纹
 var K_WARN = 'sgqx.warn.';        // 提示节流
 var K_TOKEN = 'sgqx.ql.token';    // 青龙 token 缓存
 var K_DEBUG = 'sgqx.debug';       // 最近一次抓取摘要（排错用，不含原文）
+// Cookie 常常分散在多个请求里：域名主站请求带账号 Cookie，/h5/ 网关只带会话票据。
+// 所以按「同名取最新」累积到本地，等字段齐了再推送。
+var K_ACC = 'sgqx.acc.cookie';    // 累积的 Cookie 碎片（含敏感值，仅本机）
+var K_ACC_META = 'sgqx.acc.meta'; // 累积的元信息：unb / umt / 时间
+var ACC_TTL_MS = 30 * 60 * 1000;  // 超过 30 分钟的碎片作废，避免串号
 
 // BoxJs 设置项 id：与 boxjs/sgqx.boxjs.json 里的 settings[].id 必须逐字一致
 var BOX_KEY = {
@@ -392,12 +397,20 @@ function pathOf(url) {
 }
 
 // collect 从一次响应里取出「账号 + 真机令牌 + 合并后的 Cookie」
+// 是否属于要抓的域名：饿了么全系（Cookie 会分散在这些域上）
+function isCaptureHost(host) {
+  var h = String(host || '').toLowerCase();
+  if (!h) return false;
+  if (h === CAPTURE_HOST) return true;
+  // *.ele.me 全部收，Cookie 可能在主站或子域
+  return /(^|\.)ele\.me$/.test(h);
+}
+
 function collect(req, res) {
   var url = (req && req.url) || '';
   var host = hostOf(url);
   var path = pathOf(url);
-  if (host !== CAPTURE_HOST) return null;                    // 只认声明过的域名
-  if (path.indexOf(CAPTURE_PATH_PREFIX) !== 0) return null;   // 只认 /h5/ 网关
+  if (!isCaptureHost(host)) return null;                     // 饿了么系域名
 
   var list = [];
   // ① 请求头 Cookie：账号身份的主来源
@@ -422,28 +435,89 @@ function collect(req, res) {
     if (v) device[DEVICE_HEADERS[d]] = v;
   }
 
+  // ④ 合并历史累积的碎片：同名以本次为准，旧碎片补缺
+  var merged = loadAccum();
+  for (var m = 0; m < list.length; m++) cookieSet(merged, list[m].name, list[m].value);
+
+  // 真机令牌也累积
+  var meta = loadAccMeta();
+  var devMerged = {};
+  var dk;
+  for (dk in (meta.device || {})) if (Object.prototype.hasOwnProperty.call(meta.device, dk)) devMerged[dk] = meta.device[dk];
+  for (dk in device) if (Object.prototype.hasOwnProperty.call(device, dk)) devMerged[dk] = device[dk];
+  if (!devMerged['x-umt'] && meta.umt) devMerged['x-umt'] = meta.umt;
+
+  var cookieStr = cookieSerialize(merged);
+  // 立刻落盘，供后续请求补齐
+  if (list.length) {
+    try {
+      writeStore(cookieStr, K_ACC);
+      writeStore(JSON.stringify({ device: devMerged, at: Date.now(), unb: cookieValue(merged, 'unb') || '' }), K_ACC_META);
+    } catch (e) { /* 存储失败不影响本次 */ }
+  }
+
   return {
     host: host,
     path: path,
-    list: list,
-    cookie: cookieSerialize(list),
+    list: merged,
+    cookie: cookieStr,
     refreshed: refreshed,
-    device: device,
+    device: devMerged,
     ua: headerValue(req.headers, 'user-agent') || '',
+    partial: cookieStr.length < 200,
     at: Date.now()
   };
 }
 
+// ---- 累积层 ----
+
+function accFresh() {
+  var meta = loadAccMeta();
+  if (!meta.at) return false;
+  return (Date.now() - Number(meta.at)) < ACC_TTL_MS;
+}
+
+function loadAccum() {
+  var list = [];
+  if (!accFresh()) return list;
+  try {
+    var raw = readStore(K_ACC);
+    if (raw) list = parseCookieHeader(String(raw));
+  } catch (e) { list = []; }
+  return list;
+}
+
+function loadAccMeta() {
+  try {
+    var raw = readStore(K_ACC_META);
+    if (!raw) return {};
+    return JSON.parse(String(raw)) || {};
+  } catch (e) { return {}; }
+}
+
+function cookieValue(list, name) {
+  for (var i = 0; i < list.length; i++) if (list[i].name === name) return list[i].value;
+  return '';
+}
+
+function clearAccum() {
+  try { writeStore('', K_ACC); writeStore('', K_ACC_META); } catch (e) {}
+}
+
 // 校验：与 ferry 的字段 min_len / 静态校验同一思路
+// 返回 { problems, missing, ready }：missing 是还缺的身份字段，缺着就继续攒，不打扰用户
 function validate(hit) {
   var problems = [];
+  var missing = [];
   var cookie = hit.cookie || '';
-  if (cookie.length < 200) problems.push('Cookie 过短（' + cookie.length + ' 字符），疑似被截断');
+  if (cookie.length < 200) problems.push('Cookie 过短（' + cookie.length + ' 字符）');
   for (var i = 0; i < REQUIRED_COOKIES.length; i++) {
     var name = REQUIRED_COOKIES[i];
-    if (cookieGet(hit.list, name) === undefined) problems.push('缺少 ' + name);
+    if (cookieGet(hit.list, name) === undefined) { problems.push('缺少 ' + name); missing.push(name); }
   }
-  if (!hit.device['x-umt']) problems.push('未抓到 x-umt（青龙侧领奖会判风控）');
+  if (!hit.device['x-umt']) problems.push('未抓到 x-umt');
+  problems.ready = missing.length === 0 && cookie.length >= 200;
+  problems.missing = missing;
   return problems;
 }
 
@@ -734,20 +808,23 @@ function main() {
     if (!hit) return finish();
 
     var problems = validate(hit);
-    var blocking = false;
-    for (var i = 0; i < problems.length; i++) if (isBlocking(problems[i])) blocking = true;
+    var ready = !!problems.ready;
 
     // 本地留档：排错用，不含 Cookie 原文
     writeStore(JSON.stringify({
       v: VERSION, at: Math.floor(hit.at / 1000), host: hit.host, unb: maskUnb(unbOf(hit)),
       len: hit.cookie.length, refreshed: hit.refreshed, device: Object.keys(hit.device),
-      problems: problems, mode: CONFIG.mode || 'local'
+      problems: problems, missing: problems.missing, ready: ready, mode: CONFIG.mode || 'local'
     }), K_DEBUG);
 
-    if (blocking) {
-      if (CONFIG.alert) {
-        warnOnce('invalid', '抓到但未同步（' + maskUnb(unbOf(hit)) + '）',
-          problems.join('；') + '。请在 App 内重新进入「幸运星」页后再试。');
+    // 还没攒齐：静默等待后续请求补齐，只在攒了 15 分钟还缺时才提醒一次
+    if (!ready) {
+      var meta = loadAccMeta();
+      var waited = meta.at ? (Date.now() - Number(meta.at)) : 0;
+      var kinds = (problems.missing || []).join('、');
+      if (CONFIG.alert && waited > 15 * 60 * 1000) {
+        warnOnce('accum', '还没攒齐（缺 ' + (kinds || '字段') + '）',
+          '请在 App 内多进几个页面（首页、我的、闪购、幸运星），让 Cookie 补齐。当前 ' + hit.cookie.length + ' 字符。');
       }
       return finish();
     }
@@ -794,6 +871,7 @@ function main() {
         notify('闪购取CK', '已同步 ' + maskUnb(unb) + '（' + decision.why + '）',
           detail.join('；') + '；字段：SID、cookie2、unb、x-umt');
         markPushed(decision.id, decision.hash, decision.full);
+        clearAccum();   // 推送成功后清空碎片，避免下次抓到别的号时串号
       } else {
         warnOnce('pushfail', '同步失败（' + maskUnb(unb) + '）', detail.join('；'));
       }
@@ -831,6 +909,9 @@ if (typeof __SGQX_TEST__ !== 'undefined') {
     applyConfig: applyConfig,
     boxValue: boxValue,
     scrub: scrub,
+    isCaptureHost: isCaptureHost,
+    loadAccum: loadAccum,
+    clearAccum: clearAccum,
     BOX_KEY: BOX_KEY,
     parseQuery: parseQuery,
     collect: collect,
