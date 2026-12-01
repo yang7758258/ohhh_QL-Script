@@ -30,17 +30,17 @@
  * ================================================================== */
 
 var CONFIG = {
-  mode: '',                       // ql | http | both；留空 = 只抓不推送（凭据由 BoxJs 或下方赋值提供）
-  qlUrl: '',                      // ← 不用 BoxJs 时在这里填青龙地址
-  qlId: '',                       // ← 青龙 Client ID
-  qlSecret: '',                   // ← 青龙 Client Secret
-  qlName: 'SHANGOU_CK',           // 写入的变量名
-  qlMode: 'merge',                // merge = 多账号合并
-  hook: '',                       // Webhook 地址（可选）
-  hookToken: '',                  // Webhook 令牌（可选）
-  interval: 180,                  // 附属字段最小推送间隔（秒）
-  refreshHours: 6,                // 全量 Cookie 定期刷新周期（小时）
-  alert: 1                        // 1 = 出错弹通知
+  mode: '',                       // ql | http | both
+  qlUrl: '',
+  qlId: '',
+  qlSecret: '',
+  qlName: 'SHANGOU_CK',
+  qlMode: 'merge',
+  hook: '',
+  hookToken: '',
+  interval: 180,
+  refreshHours: 6,
+  alert: 1
 };
 
 /* ==================================================================
@@ -201,11 +201,20 @@ function scriptArgument() {
     if (typeof $argument === 'object' && $argument !== null) return $argument;
     if (typeof $argument === 'string') raw = $argument;
   } catch (e) { /* 忽略 */ }
+  // 从脚本地址里取参数：优先 ? 查询串，其次 # 片段。
+  // QX 的配置文件里 # 是注释符，写 # 参数会被截断，所以 ? 写法更可靠。
   if (!raw) {
     try {
       if (typeof $environment !== 'undefined' && typeof $environment.sourcePath === 'string') {
-        var i = $environment.sourcePath.indexOf('#');
-        if (i >= 0) raw = $environment.sourcePath.slice(i + 1);
+        var sp = String($environment.sourcePath);
+        var h = sp.indexOf('#');
+        var q = sp.indexOf('?');
+        if (q >= 0 && (h < 0 || q < h)) {
+          var tail = h >= 0 ? sp.slice(q + 1, h) : sp.slice(q + 1);
+          raw = tail;
+        } else if (h >= 0) {
+          raw = sp.slice(h + 1);
+        }
       }
     } catch (e) { /* 忽略 */ }
   }
