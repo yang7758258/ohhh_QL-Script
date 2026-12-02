@@ -1,0 +1,45 @@
+{
+  "id": "caiyun.quanx.sub",
+  "name": "彩云天气 去广告",
+  "author": "@yang7758258",
+  "icon": "https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/main/caiyun.icon.png",
+  "repo": "https://github.com/yang7758258/ohhh_QL-Script",
+  "apps": [
+    {
+      "id": "caiyun_quanx",
+      "name": "彩云天气 · QX 去广告",
+      "keys": [],
+      "settings": [
+        {
+          "id": "caiyun_ad_enable",
+          "name": "总开关",
+          "val": true,
+          "type": "boolean",
+          "desc": "关闭后重写整体放行，等同删除本条规则"
+        },
+        {
+          "id": "caiyun_ad_reject_thirdparty",
+          "name": "同时拒绝第三方广告域名",
+          "val": true,
+          "type": "boolean",
+          "desc": "需要另外引用 caiyun.qx.adreject.list 才会生效"
+        }
+      ],
+      "author": "@yang7758258",
+      "repo": "https://github.com/yang7758258/ohhh_QL-Script",
+      "script": "",
+      "icons": []
+    }
+  ],
+  "onInstall": {
+    "title": "安装彩云天气去广告重写？",
+    "message": "将添加一条 QX 重写资源（广告决策接口返回空列表）与一条广告域名拒绝清单。",
+    "install": {
+      "Surge": "",
+      "QuanX": "quantumult-x:///add-resource?remote-resource=%7B%22rewrite_remote%22%3A%5B%22https%3A%2F%2Fraw.githubusercontent.com%2Fyang7758258%2Fohhh_QL-Script%2Fmain%2Fcaiyun.qx.rewrite.conf%2Ctag%3D%E5%BD%A9%E4%BA%91%E5%A4%A9%E6%B0%94%E5%8E%BB%E5%B9%BF%E5%91%8A%2Cupdate-interval%3D86400%2Copt-parser%3Dfalse%2Cenabled%3Dtrue%22%5D%2C%22filter_remote%22%3A%5B%22https%3A%2F%2Fraw.githubusercontent.com%2Fyang7758258%2Fohhh_QL-Script%2Fmain%2Fcaiyun.qx.adreject.list%2Ctag%3D%E5%BD%A9%E4%BA%91%E5%B9%BF%E5%91%8A%E5%9F%9F%E5%90%8D%E6%8B%92%E7%BB%9D%2Cupdate-interval%3D86400%2Cenabled%3Dtrue%22%5D%7D",
+      "Loon": "",
+      "Shadowrocket": "",
+      "Stash": ""
+    }
+  }
+}

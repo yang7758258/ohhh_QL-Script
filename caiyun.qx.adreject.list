@@ -1,0 +1,49 @@
+#!name=彩云天气 广告域名拒绝清单
+#!desc=把彩云天气 iOS 接入的第三方广告联盟域名直接 REJECT，砍掉渲染与无用电量
+#!author=@yang7758258
+#!repo=https://github.com/yang7758258/ohhh_QL-Script
+#!version=1.0.0
+#
+# 用法：QX → 配置文件 → 过滤器 → 引用
+#   https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/main/caiyun.qx.adreject.list
+#
+# 边界：这里只拒纯广告 / 纯追踪域名。
+#   meteorology.caiyuncdn.com（雷达图）、render-prod-tile.amap.com（地图瓦片）、
+#   wrapper.cyapi.cn / starplucker.cyapi.cn（天气与生活指数本体）全部放行。
+#   重写脚本已处理的主机（ad.cyapi.cn / adx / api.yuanqizhiguang.cn / ssp.yg84.com）
+#   不再放进本清单，避免过滤器抢在重写之前把请求打断。
+
+# ── 元启之光广告 SDK 埋点（一次启动 600+ 请求，纯上报）──
+HOST-SUFFIX,ctrace.yuanqizhiguang.cn,REJECT
+
+# ── 京东广告联盟 ──
+HOST-SUFFIX,dsp-x.jd.com,REJECT
+HOST-SUFFIX,img-x.jd.com,REJECT
+HOST-SUFFIX,im-x.jd.com,REJECT
+HOST-SUFFIX,xlog.jd.com,REJECT
+HOST-SUFFIX,janapi.jd.com,REJECT
+
+# ── Sigmob 广告平台 ──
+HOST-SUFFIX,sigmob.cn,REJECT
+
+# ── 快手联盟（gdfp）──
+HOST-SUFFIX,gdfp.gifshow.com,REJECT
+
+# ── 穿山甲 / 巨量引擎 ──
+HOST-SUFFIX,analytics.oceanengine.com,REJECT
+HOST-SUFFIX,mssdk.volces.com,REJECT
+HOST-SUFFIX,pglstatp-toutiao.com,REJECT
+HOST-SUFFIX,zijieapi.com,REJECT
+
+# ── 趣变 Fancy 广告 SDK 与 AdView 联盟 ──
+HOST-SUFFIX,fancyapi.com,REJECT
+HOST-SUFFIX,fancydsp.com,REJECT
+HOST-SUFFIX,adview.cn,REJECT
+HOST-SUFFIX,vipliangmei.com,REJECT
+
+# ── 拼多多联盟创意与回调 ──
+HOST-SUFFIX,t-dsp.pinduoduo.com,REJECT
+HOST-SUFFIX,images.pinduoduo.com,REJECT
+
+# ── 杂项广告上报端点 ──
+HOST-SUFFIX,yumao.puata.info,REJECT
