@@ -30,7 +30,7 @@
 | 🍜 **食品 · 饮料** | [活力伊利](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/yili_daily.js)（[说明](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E4%BC%8A%E5%88%A9%E7%AD%BE%E5%88%B0.md)）/ [麦斯威尔](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/mswefls.js) / [海天美味馆](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/htmwg.js) / [健达福利社](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/jdfls.js) / [雀巢](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/qchyjlb.js) / [日清体验馆](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/rqtyg.js) / [爷爷不泡茶](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/yybpc.js) / [仰韶](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/yshyjlb.js) / [毛铺草本荟](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/mpcbh.js) / [麦门认证机](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/maimen_signin.js)（[说明](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E9%BA%A6%E9%97%A8%E8%AE%A4%E8%AF%81%E6%9C%BA%E7%AD%BE%E5%88%B0.md)） | 0 元抽奖、积分兑换、试饮试吃名额 |
 | 🏠 **家电 · 家居** | [小天鹅](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/xiaotiane_daily.js) / [顾家家居](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/gjjj.js) | 鹅仔养成与数字头像、家居积分 |
 | ☁️ **云服务** | [雨云](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/rainyun_signin.js)（[说明](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E9%9B%A8%E4%BA%91%E7%AD%BE%E5%88%B0.md)） | 每日签到 +500 积分与抽奖券 |
-| 🎫 **会员 · 权益** | [Keep 奖牌](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/keep.js) / [好奇车生活](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/hqcsh.js) / [富士 instax](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/fsinstax.js) / [Zippo 芝宝](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/zippo.js)  / [酷狗概念版](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/kugou_concept_daily.js)（[说明](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E9%85%B7%E7%8B%97%E6%A6%82%E5%BF%B5%E7%89%88%E7%AD%BE%E5%88%B0.md)） | 奖牌、积分、抽奖与实物兑换 |
+| 🎫 **会员 · 权益** | [Keep 奖牌](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/keep.js) / [好奇车生活](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/hqcsh.js) / [富士 instax](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/fsinstax.js) / [Zippo 芝宝](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/zippo.js)  / [酷狗概念版](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/kugou_concept_daily.js)（[说明](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E9%85%B7%E7%8B%97%E6%A6%82%E5%BF%B5%E7%89%88%E7%AD%BE%E5%88%B0.md)）  / [绿地尊享会](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/lvdi_zunxiang_signin.js)（[说明](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E7%BB%BF%E5%9C%B0%E5%B0%8A%E4%BA%AB%E7%AD%BE%E5%88%B0.md)） | 奖牌、积分、抽奖与实物兑换 |
 | 📱 **短视频 · 内容** | [快手极速版](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/ks_nebula_daily.js)（[说明](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E5%BF%AB%E6%89%8B%E6%9E%81%E9%80%9F%E7%89%88.md)）/ [招财鸭](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/ks_duck_signin.js) / [抓鸭子](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/ks_catch_duck.js) / [看视频](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/ks_ios_watch.js) | 金币、宝箱、招财鸭饲料、鸭鸭币 |
 | 🧰 **公共件** | [sendNotify.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/sendNotify.js) / [Notice.json](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/Notice.json) | 统一推送通道与远程通知 |
 
@@ -118,22 +118,24 @@ flowchart LR
 | 37 | 酷狗概念版（提现巡检） | [kugou_withdraw.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/kugou_withdraw.js) | `KG_CK` | 整点前 | ✅ |
 | 38 | 酷狗概念版（项目说明） | [README-酷狗概念版签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E9%85%B7%E7%8B%97%E6%A6%82%E5%BF%B5%E7%89%88%E7%AD%BE%E5%88%B0.md) | — | 文档 | ✅ |
 | 39 | 酷狗概念版（扫码取 CK 说明） | [扫码取CK-使用说明.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/%E6%89%AB%E7%A0%81%E5%8F%96CK-%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E.md) | — | 文档 | ✅ |
-| 40 | 顺丰速运+ | [sf_qinglong.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/sf_qinglong.js) | `SfsyUrl` | `0 9 * * *` | ✅ |
-| 41 | 麦斯威尔福利社 | [mswefls.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/mswefls.js) | `mswefls` | `10 12 * * *` | ✅ |
-| 42 | Keep 奖牌 | [keep.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/keep.js) | `Keep` | `10 12 * * *` | ✅ |
-| 43 | 顾家家居 | [gjjj.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/gjjj.js) | `gjjj` | `0 7,17 * * *` | ✅ |
-| 44 | 好奇车生活 | [hqcsh.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/hqcsh.js) | `hqcsh` | `0 6,18 * * *` | ✅ |
-| 45 | 海天美味馆 | [htmwg.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/htmwg.js) | `htmwg` | `0 9,18 * * *` | ✅ |
-| 46 | 健达福利社 | [jdfls.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/jdfls.js) | `jdfls` | `10 11,12 * * *` | ✅ |
-| 47 | 富士 instax | [fsinstax.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/fsinstax.js) | `fsinstax` | `10 8 * * *` | ✅ |
-| 48 | 仰韶会员俱乐部 | [yshyjlb.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/yshyjlb.js) | `yshyjlb` | `10 10,16 * * *` | ✅ |
-| 49 | 毛铺草本荟 | [mpcbh.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/mpcbh.js) | `mpcbh` | `30 8,18 * * *` | ✅ |
-| 50 | 雀巢会员俱乐部 | [qchyjlb.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/qchyjlb.js) | `qchyjlb` | `0 9 * * *` | ✅ |
-| 51 | 日清体验馆 | [rqtyg.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/rqtyg.js) | `rqtyg` | `30 6 * * *` | ✅ |
-| 52 | 爷爷不泡茶 | [yybpc.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/yybpc.js) | `yybpc` | `10 8 * * *` | ✅ |
-| 53 | Zippo 芝宝 | [zippo.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/zippo.js) | `zippo` | `0 0,7 * * *` | ✅ |
-| 54 | 推送模块 | [sendNotify.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/sendNotify.js) | 见文件内注释 | 被调用 | 公共件 |
-| 55 | 远程通知 | [Notice.json](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/Notice.json) | — | 被调用 | 公共件 |
+| 40 | 绿地尊享会（每日签到） | [lvdi_zunxiang_signin.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/lvdi_zunxiang_signin.js) | `ld_account` / `ld_openid` | `10 8 * * *` | ✅ |
+| 41 | 绿地尊享会（项目说明） | [README-绿地尊享签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E7%BB%BF%E5%9C%B0%E5%B0%8A%E4%BA%AB%E7%AD%BE%E5%88%B0.md) | — | 文档 | ✅ |
+| 42 | 顺丰速运+ | [sf_qinglong.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/sf_qinglong.js) | `SfsyUrl` | `0 9 * * *` | ✅ |
+| 43 | 麦斯威尔福利社 | [mswefls.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/mswefls.js) | `mswefls` | `10 12 * * *` | ✅ |
+| 44 | Keep 奖牌 | [keep.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/keep.js) | `Keep` | `10 12 * * *` | ✅ |
+| 45 | 顾家家居 | [gjjj.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/gjjj.js) | `gjjj` | `0 7,17 * * *` | ✅ |
+| 46 | 好奇车生活 | [hqcsh.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/hqcsh.js) | `hqcsh` | `0 6,18 * * *` | ✅ |
+| 47 | 海天美味馆 | [htmwg.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/htmwg.js) | `htmwg` | `0 9,18 * * *` | ✅ |
+| 48 | 健达福利社 | [jdfls.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/jdfls.js) | `jdfls` | `10 11,12 * * *` | ✅ |
+| 49 | 富士 instax | [fsinstax.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/fsinstax.js) | `fsinstax` | `10 8 * * *` | ✅ |
+| 50 | 仰韶会员俱乐部 | [yshyjlb.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/yshyjlb.js) | `yshyjlb` | `10 10,16 * * *` | ✅ |
+| 51 | 毛铺草本荟 | [mpcbh.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/mpcbh.js) | `mpcbh` | `30 8,18 * * *` | ✅ |
+| 52 | 雀巢会员俱乐部 | [qchyjlb.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/qchyjlb.js) | `qchyjlb` | `0 9 * * *` | ✅ |
+| 53 | 日清体验馆 | [rqtyg.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/rqtyg.js) | `rqtyg` | `30 6 * * *` | ✅ |
+| 54 | 爷爷不泡茶 | [yybpc.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/yybpc.js) | `yybpc` | `10 8 * * *` | ✅ |
+| 55 | Zippo 芝宝 | [zippo.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/zippo.js) | `zippo` | `0 0,7 * * *` | ✅ |
+| 56 | 推送模块 | [sendNotify.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/sendNotify.js) | 见文件内注释 | 被调用 | 公共件 |
+| 57 | 远程通知 | [Notice.json](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/Notice.json) | — | 被调用 | 公共件 |
 
 ---
 
@@ -581,6 +583,43 @@ export KG_DELAY="8"                         # 多账号间隔（秒）
 </details>
 
 <details>
+<summary><b>绿地尊享会 lvdi_zunxiang_signin.js</b>  ·  <code>ld_account</code></summary>
+
+```bash
+export ld_account="手机号#密码"        # 必填，多账号换行
+export ld_openid="oXXXXXXXX..."        # 强烈建议填，签到接口会校验
+export ld_ck="GC_..."                  # 已有 memberToken 时可填
+export ld_ocr="http://IP:6688|账号|密码"  # 滑块 OCR 兜底（AntiCAP），可选
+export ld_relogin="auto"               # auto / always / never
+export ld_claim="on"                   # 连签奖励自动领取
+export ld_push_md="off"                # on 用 markdown 排版推送
+```
+
+| 变量 | 必需 | 默认 | 说明 |
+| :--- | :---: | :--- | :--- |
+| `ld_account` | ✅ | — | `手机号#密码`，多账号换行 |
+| `ld_openid` | ⚠️ | — | 微信 openid，**签到接口会校验，不填大概率失败** |
+| `ld_ck` | ⬜ | — | 已有 memberToken 时填，一行一个按序对应 |
+| `ld_ocr` | ⬜ | — | 滑块 OCR 兜底（AntiCAP），本地识别失败时才用 |
+| `ld_relogin` | ⬜ | `auto` | `auto` / `always` / `never` |
+| `ld_claim` | ⬜ | `on` | 连签奖励自动领取 |
+| `ld_signcode` | ⬜ | `LDJFQD` | 签到活动码，一般不改 |
+| `ld_delay` | ⬜ | `5-10` | 多账号间隔（秒） |
+| `ld_push_md` | ⬜ | `off` | markdown 推送排版 |
+| `ld_debug` | ⬜ | `off` | on 打印滑块坐标/相似度 |
+
+> **为什么能纯 HTTP 跑**：小程序原生层 `api.wx.gcihotel.net/guardian/*` 要 `X-Gw-Signature` 四件套（HMAC，密钥在 wxapkg 里），
+> 但 H5 域名 `wx4a359c7b9ddf878b.wx.gcihotel.net/api/*` 是**同一套后端、不需要任何签名** —— 脚本全程只走这条。
+>
+> **登录密码只是 Base64**，不是 AES/RSA；连错 6 次会冻结 30 分钟，脚本内置失败计数。
+>
+> **滑块**是 AJ-Captcha blockPuzzle：前端加密算法已还原 + 本地模板匹配求缺口（零成本），OCR 只作兜底。
+>
+> 完整说明（坑位、实测记录、排错）：[README-绿地尊享签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E7%BB%BF%E5%9C%B0%E5%B0%8A%E4%BA%AB%E7%AD%BE%E5%88%B0.md)
+
+</details>
+
+<details>
 <summary><b>顺丰速运+ sf_qinglong.js</b>  ·  <code>SfsyUrl</code></summary>
 
 ```bash
@@ -607,6 +646,7 @@ export sf_tasks="off"                          # 跳过任务只签到
 
 | 日期 | 内容 |
 |:---|:---|
+| **2026-12-02**（二） | 🏨 **新增绿地尊享会**：`lvdi_zunxiang_signin.js`（H5 免签通道 + 账号密码登录 + CK 自动续期 + AJ-Captcha 滑块自解，连签 1~6 天 +5 分、第 7 天 +15 分，奖励自动领取）<br>📄 [README-绿地尊享签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E7%BB%BF%E5%9C%B0%E5%B0%8A%E4%BA%AB%E7%AD%BE%E5%88%B0.md) 含「为什么只走 H5 域名」、滑块算法还原与实测记录<br>🔒 隐私审查：移除青龙地址与密码、真实手机号、memberId、openid 与 memberToken |
 | **2026-12-02** | 🛒 **淘宝闪购 v1.1**：`shangou_daily.js` 握手接口改用业务接口 `mtop.alsc.user.session.ele.check` 拿**用户级** `_m_h5_tk` —— 原先走匿名接口 `mtop.common.gettimestamp` 只给游客令牌，拿它调签到/领奖会叠风控分，机房 IP 直接 `USER_RISK`<br>🔧 请求头构造收敛到 `headers()` 方法，`x-umt` / `x-utdid` / `x-ele-ua` 统一带上<br>📄 说明补 `USER_RISK` 排错项与文件清单<br>🔒 隐私审查：默认坐标改中性值，无手机号 / Cookie / 本机路径 |
 | **2026-12-01**（二） | 🛒 **新增淘宝闪购**：`shangou_daily.js`（饿了么 H5 mtop 网关，闪购抽免单 1-1-2-3-5 连签累进 + 幸运星签到与任务集合 3112，纯 HTTP 零依赖）<br>🎵 **新增酷狗概念版**：`kugou_concept_daily.js` + `kugou_withdraw.js`（签到 + 全任务刷金币 + 余额提现整点抢库存，签名 `md5(SALT+params+body+SALT)` 用 57 条真实请求验证）<br>📄 四份说明一并发布（含环境变量全表、扫码取 CK 工具说明）<br>🔒 隐私审查：移除青龙地址、真实 userid/token/mid/dfid、抓包路径与作者账号 ID |
 | **2026-12-01** | 🏬 **龙湖天街 v1.1**：`longhu_signin.js` 风控滑块改为**自动求解** —— 遇 `8040012` / `8040016` 自动调 `lhbili/` 解一次并重签，拿到 `X-LF-DXRisk-Captcha-Token` 立即重发，不用再去 App 手动拖<br>🧩 新增 `lhbili/` 滑块求解模块（第三方 MIT 原样引入，OpenCV 缺口识别 + 贝塞尔轨迹 + AC 编码）<br>☁️ **雨云 v2.0**：`rainyun_signin.js` 适配站点改版 —— 腾讯 TCaptcha 下线，换自建 Cap.js（4×hashwx + 指纹采集），改为浏览器主链路，不再需要 `rainyun_cap.py` 与 Python<br>📄 两份说明同步更新，文件清单改为仓库视角<br>🔒 隐私审查：移除本机 python 路径、真实手机号与账号 ID |
