@@ -4,6 +4,7 @@
  *  脚本文件：shangou_daily.js
  *  更新说明：
  *    2026-12-01  Mist  仓库首发：闪购抽免单 + 幸运星签到任务，纯 HTTP 无第三方依赖
+ *    2026-12-02  Mist  握手接口改为业务接口拿用户级 _m_h5_tk，修复「拿游客令牌调业务接口被叠风控」
  * -------------------------------------------------------------------------
  *  Author : Mist
  *  声明   : 仅供个人学习与技术研究，仅用于自己有权操作的账号，风险自负
@@ -19,6 +20,8 @@ const fs = require("node:fs");
 /* ---------------------------- 常量 ---------------------------- */
 
 const GATEWAY = "waimai-guide.ele.me";
+/** 握手接口：必须是业务接口，才能拿到"用户级" _m_h5_tk（公共接口只给游客令牌） */
+const PRIME_API = "mtop.alsc.user.session.ele.check";
 const APP_KEY = "12574478";
 const JSV = "2.7.5";
 const SUB_VER = "5.0";
@@ -265,24 +268,64 @@ class Mtop {
     return tk ? tk.split("_")[0] : "";
   }
 
-  /** 申领 _m_h5_tk（冷启动必做，否则业务接口回 SESSION_EXPIRED/TOKEN_EMPTY） */
+  /**
+   * 申领 _m_h5_tk。
+   *
+   * 【重要】必须用"业务接口"握手，不能用公共接口：
+   *   - mtop.common.gettimestamp 是匿名接口，下发的是**游客级** _m_h5_tk；
+   *   - 拿游客令牌去调签到/领奖等需要身份的业务接口，风控分会被叠加；
+   *   - 干净出口 IP 下勉强能过，机房/云服务器 IP 会直接判 USER_RISK。
+   * 因此优先用 alsc.user.session.ele.check（业务接口，下发用户级令牌），
+   * 公共接口仅作最后兜底。
+   */
   async prime() {
     if (this.token) return true;
+
+    const bizPath =
+      "/h5/" + PRIME_API + "/1.0/5.0/?jsv=" + JSV + "&appKey=" + APP_KEY +
+      "&t=" + Date.now() + "&sign=0&api=" + PRIME_API + "&v=1.0" +
+      "&type=originaljson&dataType=json&data=%7B%7D";
+    const pubPath =
+      "/h5/mtop.common.gettimestamp/1.0/5.0/?jsv=" + JSV + "&appKey=" + APP_KEY +
+      "&t=" + Date.now() + "&sign=0&api=mtop.common.gettimestamp&v=1.0" +
+      "&type=originaljson&dataType=json&data=%7B%7D";
+
     for (let i = 0; i < 3; i += 1) {
-      const pathname =
-        "/h5/mtop.common.gettimestamp/1.0/5.0/?jsv=" + JSV + "&appKey=" + APP_KEY +
-        "&t=" + Date.now() + "&sign=0&api=mtop.common.gettimestamp&v=1.0" +
-        "&type=originaljson&dataType=json&data=%7B%7D";
+      // 第一优先：业务接口（用户级令牌）
       try {
-        const res = await requestImpl(GATEWAY, pathname, { headers: { cookie: this.cookie, "user-agent": UA } });
+        const res = await requestImpl(GATEWAY, bizPath, {
+          headers: this.headers({ "user-agent": this.ua || CONFIG.ua || UA }),
+        });
         this.absorb(res.headers);
       } catch (err) {
         /* 网络抖动忽略，下一轮再试 */
       }
       if (this.token) return true;
+
+      // 兜底：公共接口（游客令牌，仅当业务接口完全拿不到令牌时用）
+      if (i >= 1) {
+        try {
+          const res = await requestImpl(GATEWAY, pubPath, {
+            headers: this.headers({ "user-agent": this.ua || CONFIG.ua || UA }),
+          });
+          this.absorb(res.headers);
+        } catch (err) {
+          /* 忽略 */
+        }
+        if (this.token) return true;
+      }
       await sleep(500);
     }
     return false;
+  }
+
+  /** 统一构造请求头（带上真机令牌，缺一不可） */
+  headers(extra) {
+    const h = { "cookie": this.cookie, "accept": "application/json" };
+    if (this.umt) h["x-umt"] = this.umt;
+    if (this.utdid) h["x-utdid"] = this.utdid;
+    if (this.eleUa) h["x-ele-ua"] = this.eleUa;
+    return Object.assign(h, extra || {});
   }
 
   /** 收 Set-Cookie 里的 _m_h5_tk / _m_h5_tk_enc */
@@ -326,10 +369,7 @@ class Mtop {
       }
       const pathname = "/h5/" + api + "/" + ver + "/" + SUB_VER + "/?" + qs.join("&");
 
-      const headers = { "cookie": this.cookie, "user-agent": o.ua || this.ua || CONFIG.ua || UA, "accept": "application/json" };
-      if (this.umt) headers["x-umt"] = this.umt;
-      if (this.utdid) headers["x-utdid"] = this.utdid;
-      if (this.eleUa) headers["x-ele-ua"] = this.eleUa;
+      const headers = this.headers({ "user-agent": o.ua || this.ua || CONFIG.ua || UA });
       if (o.asac) headers.asac = o.asac;
 
       this.requests += 1;
@@ -345,7 +385,7 @@ class Mtop {
         return last;
       }
       if (/TOKEN_EMPTY|TOKEN_EXOIRED|TOKEN_EXPIRED/i.test(ret)) {
-        // 首次请求必然拿不到 token：取一次时间戳让服务端下发 _m_h5_tk 后重试
+        // 首次请求必然拿不到 token：调业务接口握手拿用户级 _m_h5_tk 后重试
         await this.prime().catch(() => {});
         await sleep(400);
         continue;
