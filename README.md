@@ -543,6 +543,9 @@ export SHANGOU_PUSH="on"                   # 推送开关
 >
 > 签名是 `md5(token & t & appKey & data)`，token 取 `_m_h5_tk` 下划线前半段；任务类接口的 Aladdin 投放校验参数必须放 query string。
 >
+> **v1.1 握手修正**：原来用 `mtop.common.gettimestamp` 拿 `_m_h5_tk`，那是匿名接口只下发**游客令牌**，
+> 拿它调业务接口会叠风控分（机房 IP 直接 `USER_RISK`）。现改为优先 `mtop.alsc.user.session.ele.check` 拿**用户级令牌**，公共接口只在完全拿不到时兜底。
+>
 > 完整变量表：`环境变量说明-淘宝闪购.md` · 说明：[README-淘宝闪购签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E6%B7%98%E5%AE%9D%E9%97%AA%E8%B4%AD%E7%AD%BE%E5%88%B0.md)
 
 </details>
@@ -604,6 +607,7 @@ export sf_tasks="off"                          # 跳过任务只签到
 
 | 日期 | 内容 |
 |:---|:---|
+| **2026-12-02** | 🛒 **淘宝闪购 v1.1**：`shangou_daily.js` 握手接口改用业务接口 `mtop.alsc.user.session.ele.check` 拿**用户级** `_m_h5_tk` —— 原先走匿名接口 `mtop.common.gettimestamp` 只给游客令牌，拿它调签到/领奖会叠风控分，机房 IP 直接 `USER_RISK`<br>🔧 请求头构造收敛到 `headers()` 方法，`x-umt` / `x-utdid` / `x-ele-ua` 统一带上<br>📄 说明补 `USER_RISK` 排错项与文件清单<br>🔒 隐私审查：默认坐标改中性值，无手机号 / Cookie / 本机路径 |
 | **2026-12-01**（二） | 🛒 **新增淘宝闪购**：`shangou_daily.js`（饿了么 H5 mtop 网关，闪购抽免单 1-1-2-3-5 连签累进 + 幸运星签到与任务集合 3112，纯 HTTP 零依赖）<br>🎵 **新增酷狗概念版**：`kugou_concept_daily.js` + `kugou_withdraw.js`（签到 + 全任务刷金币 + 余额提现整点抢库存，签名 `md5(SALT+params+body+SALT)` 用 57 条真实请求验证）<br>📄 四份说明一并发布（含环境变量全表、扫码取 CK 工具说明）<br>🔒 隐私审查：移除青龙地址、真实 userid/token/mid/dfid、抓包路径与作者账号 ID |
 | **2026-12-01** | 🏬 **龙湖天街 v1.1**：`longhu_signin.js` 风控滑块改为**自动求解** —— 遇 `8040012` / `8040016` 自动调 `lhbili/` 解一次并重签，拿到 `X-LF-DXRisk-Captcha-Token` 立即重发，不用再去 App 手动拖<br>🧩 新增 `lhbili/` 滑块求解模块（第三方 MIT 原样引入，OpenCV 缺口识别 + 贝塞尔轨迹 + AC 编码）<br>☁️ **雨云 v2.0**：`rainyun_signin.js` 适配站点改版 —— 腾讯 TCaptcha 下线，换自建 Cap.js（4×hashwx + 指纹采集），改为浏览器主链路，不再需要 `rainyun_cap.py` 与 Python<br>📄 两份说明同步更新，文件清单改为仓库视角<br>🔒 隐私审查：移除本机 python 路径、真实手机号与账号 ID |
 | **2026-11-22** | 🍔 **新增麦门认证机**：`maimen_signin.js`（麦当劳官方 MCP 三环闭环 —— 领券 `available-coupons` → `auto-bind-coupons` → 卡包回读对账、抽奖 `query-lottery-info` → `draw-lottery` 读过门槛才抽、活动钩子 `campaign-calendar` 含餐段判定；临期券预警 + 积分余额，纯 HTTP 无第三方依赖）<br>📄 [README-麦门认证机签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E9%BA%A6%E9%97%A8%E8%AE%A4%E8%AF%81%E6%9C%BA%E7%AD%BE%E5%88%B0.md) 含推送排版规则与限频说明<br>🔒 隐私审查：仓库文件不含 MCP Token、青龙地址、手机号与本机路径 |
