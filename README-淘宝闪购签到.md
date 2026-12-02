@@ -174,6 +174,7 @@ node ..\附带脚本\_selftest_shangou.js   # 离线自检（不联网，回放�
 | :--- | :--- | :--- |
 | `Cookie 已失效（SESSION_EXPIRED）` | 登录态 SID 被作废（App 重登/多设备挤占/风控）；`_m_h5_tk` 会自动续，SID 不会 | 换 Cookie（见第一章）；一次抓包一般可用 2–4 天 |
 | `任务领奖 风控中止` | 账号级 RISK_USER | 停 24h 再试；换出口 IP；别手动反复补跑 |
+| `USER_RISK` / 签到接口全挂但 Cookie 是新的 | 握手拿到的是**游客级** `_m_h5_tk`（公共接口只给游客令牌） | v1.1 起改用业务接口 `mtop.alsc.user.session.ele.check` 拿用户级令牌；机房 / 云服 IP 更容易被判，优先家宽出口 |
 | `免单抽奖 未抽：NO_COUPON_LEFT` | 当日券池抽空 | 正常，次日自动继续 |
 | `免单抽奖 未抽：SNS_DRAW_CHANCE_NOT_ENOUGH` | 机会用尽 | 正常 |
 | `幸运星签到 签到模块异常 SIGN_IN_QUERY_FAILED` | 服务端未下发签到组件（活动期/灰度/账号态） | 属服务端行为，脚本自动跳过不报错 |
@@ -190,19 +191,29 @@ cd /ql/data/scripts && node shangou_daily.js
 
 ## 七、文件清单
 
-```
-脚本/淘宝闪购/
-├─ 主脚本/
-│  ├─ shangou_daily.js            ← 青龙入口（唯一需要上传的脚本）
-│  └─ sendNotify.js               ← 推送模块副本
-├─ 附带脚本/
-│  ├─ deploy_shangou.py           ← 一键部署（上传 / 环境变量 / 定时 / 停旧任务）
-│  ├─ grab_shangou_ck.py          ← Cookie 提取 + 校验 + 写青龙
-│  ├─ _selftest_shangou.js        ← 离线自检
-│  ├─ p2p_helper.py               ← 邀请码 / 好友助力（--code / --help-ck）
-│  └─ _legacy/shangou_daily.py    ← 旧版存档
-├─ .env.example                   ← 环境变量模板（GitHub 拉库后照填）
-├─ 环境变量说明.md                 ← 逐项详解：怎么取/怎么填/报错对照
-├─ README-淘宝闪购签到.md          ← 本文件
-└─ REPORT-淘宝闪购免单与签到逆向.md
-```
+**仓库里（平铺在根目录）：**
+
+~~~text
+shangou_daily.js            青龙入口（唯一需要上传的脚本）
+sendNotify.js               推送模块副本
+README-淘宝闪购签到.md        本文档
+环境变量说明-淘宝闪购.md       环境变量全表 + 典型场景配置
+~~~
+
+**本地开发工具（未随仓库发布）：**
+
+~~~text
+deploy_shangou.py           一键部署（上传 / 环境变量 / 定时 / 停旧任务）
+grab_shangou_ck.py          Cookie 提取 + 校验 + 写青龙
+verify_shangou_ck.js        单独校验一份 Cookie 是否可用
+_selftest_shangou.js        离线自检
+REPORT-淘宝闪购免单与签到逆向.md  协议与签名分析
+~~~
+
+**⚠️ 本机运行产物，含凭据，切勿提交：**
+
+~~~text
+shangou_cache.json          运行态缓存
+shangou_state.json          当日状态
+shangou_ck.txt              抓到的 Cookie（如果有）
+~~~
