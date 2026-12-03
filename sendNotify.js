@@ -4,6 +4,7 @@
  *  更新说明：
  *    2026-11-01  Mist  仓库整理：统一项目标识、清理隐私信息
  * ---------------------------------------------------------------------------
+ *  new Env('推送模块');   // 辅助模块，不建定时任务
  */
 const querystring = require('node:querystring');
 const { request: undiciRequest, ProxyAgent, FormData } = require('undici');
