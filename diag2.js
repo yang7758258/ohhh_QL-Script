@@ -1,6 +1,7 @@
 /*
  * 诊断 v2：扫描所有被 MITM 的请求，找到带账号 Cookie 或 x-umt 的就通知。
  * 目的：一次定位登录态到底挂在哪个域名。ES5。
+ *  new Env('淘宝闪购（QX 诊断 v2）');   // 辅助模块，不建定时任务
  */
 
 var THROTTLE_KEY = 'sgqx.diag2.last.';
