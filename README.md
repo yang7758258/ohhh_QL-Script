@@ -145,8 +145,8 @@ flowchart LR
 ## 一、快速开始（青龙面板）
 
 ```bash
-# 1. 拉库（白名单只留 js/py，黑名单排除推送模块与辅助件）
-ql repo https://github.com/yang7758258/ohhh_QL-Script.git "js$|py$" "sendNotify|_lock|_align" "sendNotify"
+# 1. 拉库（白名单只留 js/py；黑名单只排掉 QX 诊断探针）
+ql repo https://github.com/yang7758258/ohhh_QL-Script.git "js$|py$" "^diag" "sendNotify"
 
 # 2. 装依赖（Python 脚本需要）
 pip3 install requests pycryptodome
@@ -154,6 +154,9 @@ pip3 install requests pycryptodome
 
 也可以手动：**脚本管理 → 新建脚本** → 粘贴代码 → **环境变量** 按上表填写。
 
+> **依赖必须一起拉**：酷狗概念版的 `kugou_concept_daily.js` / `kugou_withdraw.js` 依赖同目录的 `_lock.js` 与 `_align.js`，
+> 所以黑名单里**不能排除这两个**（写成 `^diag` 只排掉诊断探针即可）。
+>
 > **脚本名能正常显示**：仓库里每个 `.js` / `.py` 文件头部都带 `new Env('任务名')`，
 > 青龙拉库后会直接显示中文任务名而不是文件名。`cron` 带引号的 33 个脚本会**自动建好定时任务**，
 > 其余是辅助模块（指纹、锁、面板、推送），只显示名字、不建任务，避免把工具当签到跑。
