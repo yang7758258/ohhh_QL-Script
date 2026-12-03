@@ -7,6 +7,8 @@
  * 防重：单实例锁（._withdraw.lock）
  * 超时：动态 —— 若需要等整点，时限自动放宽到「等待时长 + 90 秒」，
  *       不会被固定的 60 秒误杀（v2.0 修复）。
+ *  cron "50 11,17 * * *" kugou_withdraw.js
+ *  new Env('酷狗概念版（提现巡检）');
  */
 'use strict';
 const lock = require('./_lock.js');
