@@ -22,6 +22,7 @@
   python unicom_tasks.py --phones ... --test      # 只查询资产，不执行任务
 
 输出：stdout 最后一行 %%CU_JSON%%{...}，过程日志全走 stderr
+new Env('中国联通（全任务包装器）');  # 辅助模块，不建定时任务
 """
 import argparse
 import importlib.util
