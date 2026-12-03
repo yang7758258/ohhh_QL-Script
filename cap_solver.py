@@ -18,6 +18,7 @@
     solve_captcha(prompt_bytes, bg_bytes, anticap=None, verbose=True)
       -> {"ok": bool, "clicks": [{x,y,score,src}], "confidence": float, "reason": str}
       clicks 为背景原图像素坐标
+new Env('中国联通（验证码核心）');  # 辅助模块，不建定时任务
 """
 import base64
 import io
