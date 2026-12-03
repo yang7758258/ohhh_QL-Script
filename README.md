@@ -145,14 +145,21 @@ flowchart LR
 ## 一、快速开始（青龙面板）
 
 ```bash
-# 1. 拉库
-ql repo https://github.com/yang7758258/ohhh_QL-Script.git "js$|py$" "" "sendNotify"
+# 1. 拉库（白名单只留 js/py，黑名单排除推送模块与辅助件）
+ql repo https://github.com/yang7758258/ohhh_QL-Script.git "js$|py$" "sendNotify|_lock|_align" "sendNotify"
 
 # 2. 装依赖（Python 脚本需要）
 pip3 install requests pycryptodome
 ```
 
 也可以手动：**脚本管理 → 新建脚本** → 粘贴代码 → **环境变量** 按上表填写。
+
+> **脚本名能正常显示**：仓库里每个 `.js` / `.py` 文件头部都带 `new Env('任务名')`，
+> 青龙拉库后会直接显示中文任务名而不是文件名。`cron` 带引号的 33 个脚本会**自动建好定时任务**，
+> 其余是辅助模块（指纹、锁、面板、推送），只显示名字、不建任务，避免把工具当签到跑。
+
+> ⚠️ 拉库后如果任务名仍是文件名或显示为 `undefined`，是青龙缓存了旧版本：
+> 订阅管理 → 对应仓库 → **删除后重新添加**，或在脚本管理里点「刷新」。
 
 ---
 
@@ -650,6 +657,7 @@ export sf_tasks="off"                          # 跳过任务只签到
 | 日期 | 内容 |
 |:---|:---|
 | **2026-12-02**（三） | 🚫 **新增彩云天气去广告（Quantumult X 规则）**：`caiyun_ad.js` + `caiyun.qx.rewrite.conf` + `caiyun.qx.adreject.list` + `caiyun.qx.boxjs.json`（iOS 7.63.5 全量抓包 1061 条 / 53 域名；开屏 010/011、信息流原生 020/021/022/030/031/032、插屏 041/042、元启之光聚合 SDK 四接口、双域 SSP 竞价、首页弹窗含 `ad_on_close` 二次曝光、`AD20~AD32` 卡片位重排、`guide_svip` 推广卡，一律「返回结构合法空响应」而非断连，不进失败重试分支）<br>📄 [README-彩云天气去广告.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E5%BD%A9%E4%BA%91%E5%A4%A9%E6%B0%94%E5%8E%BB%E5%B9%BF%E5%91%8A.md) · [逆向报告](https://github.com/yang7758258/ohhh_QL-Script/blob/main/REPORT-%E5%BD%A9%E4%BA%91%E5%A4%A9%E6%B0%94%E9%80%86%E5%90%91.md)<br>🔒 隐私审查：规则与报告不含 device_id / user_id / idfv / 业务 token，抓包内标识符全部脱敏 |
+| **2026-12-03** | 🔧 **修复青龙拉库识别不了脚本名**：50 个脚本的头部统一补 `new Env('任务名')`，青龙现在直接显示中文任务名而不是文件名<br>⏰ 33 个可运行脚本补 `cron "..."`（带引号），拉库即自动建定时任务；17 个辅助模块只给名字不建任务<br>🐛 修 `hqcsh.js` / `htmwg.js` / `zippo.js` 的 cron 缺引号（原本写 `cron 0 6,18 * * *`，青龙认不出来）<br>📄 快速开始补拉库命令与排错说明 |
 | **2026-12-02**（二） | 🏨 **新增绿地尊享会**：`lvdi_zunxiang_signin.js`（H5 免签通道 + 账号密码登录 + CK 自动续期 + AJ-Captcha 滑块自解，连签 1~6 天 +5 分、第 7 天 +15 分，奖励自动领取）<br>📄 [README-绿地尊享签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E7%BB%BF%E5%9C%B0%E5%B0%8A%E4%BA%AB%E7%AD%BE%E5%88%B0.md) 含「为什么只走 H5 域名」、滑块算法还原与实测记录<br>🔒 隐私审查：移除青龙地址与密码、真实手机号、memberId、openid 与 memberToken |
 | **2026-12-02** | 🛒 **淘宝闪购 v1.1**：`shangou_daily.js` 握手接口改用业务接口 `mtop.alsc.user.session.ele.check` 拿**用户级** `_m_h5_tk` —— 原先走匿名接口 `mtop.common.gettimestamp` 只给游客令牌，拿它调签到/领奖会叠风控分，机房 IP 直接 `USER_RISK`<br>🔧 请求头构造收敛到 `headers()` 方法，`x-umt` / `x-utdid` / `x-ele-ua` 统一带上<br>📄 说明补 `USER_RISK` 排错项与文件清单<br>🔒 隐私审查：默认坐标改中性值，无手机号 / Cookie / 本机路径 |
 | **2026-12-01**（二） | 🛒 **新增淘宝闪购**：`shangou_daily.js`（饿了么 H5 mtop 网关，闪购抽免单 1-1-2-3-5 连签累进 + 幸运星签到与任务集合 3112，纯 HTTP 零依赖）<br>🎵 **新增酷狗概念版**：`kugou_concept_daily.js` + `kugou_withdraw.js`（签到 + 全任务刷金币 + 余额提现整点抢库存，签名 `md5(SALT+params+body+SALT)` 用 57 条真实请求验证）<br>📄 四份说明一并发布（含环境变量全表、扫码取 CK 工具说明）<br>🔒 隐私审查：移除青龙地址、真实 userid/token/mid/dfid、抓包路径与作者账号 ID |
