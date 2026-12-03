@@ -10,7 +10,7 @@
  *htmwg
  *Author: Mist
  *Date: 2024-06-02
- * cron 0 9,18 * * *  海天美味馆.js         
+ * cron "0 9,18 * * *" htmwg.js
  * 微信小程序 海天美味馆 ck有效期不清楚   完成签到 抽奖 日常任务  积分换实物
  * 抓域名cmallapi.haday.cn下 Authorization&uuid
  * export htmwg= Authorization&uuid 多账号换行或者#分隔
