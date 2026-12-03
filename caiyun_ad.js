@@ -17,6 +17,7 @@
  *   5. ssp.yg84.com/ssp/*            SSP 竞价（备用域）
  *   6. starplucker.cyapi.cn         弹窗活动 + 信息流卡片广告位（AD20/AD21/AD22/AD30/AD31/AD32）
  *   7. wrapper.cyapi.cn/v1/activity 首页推广活动卡（guide_svip / invite_svip / identity_tag）
+ *  new Env('彩云天气（去广告·QX 重写）');   // 辅助模块，不建定时任务
  */
 
 var url = ($request && $request.url) ? $request.url : "";
