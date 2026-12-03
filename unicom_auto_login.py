@@ -27,6 +27,7 @@
   python unicom_auto_login.py --password 'xxx' --json
   python unicom_auto_login.py --password 'xxx' --show      # 显示浏览器窗口便于排查
   python unicom_auto_login.py --password 'xxx' --max-try 5
+new Env('中国联通（自动登录）');  # 辅助模块，不建定时任务
 """
 import argparse
 import base64
