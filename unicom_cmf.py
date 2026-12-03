@@ -21,6 +21,7 @@
 输出：
   stdout 最后一行  %%CMF_JSON%%{...}   供 JS 解析
   中间过程日志全部走 stderr（进青龙日志，便于排查）
+new Env('中国联通（云盘活动）');  # 辅助模块，不建定时任务
 """
 import argparse
 import importlib.util
