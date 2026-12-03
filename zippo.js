@@ -9,7 +9,7 @@
  *
  * zippo
  *
- * cron 0 0,7 * * *  zippo.js         
+ * cron "0 0,7 * * *" zippo.js
  *  多账号并行执行任务模板 
  * 抓域名wx-center.zippo.com.cn/下 请求authorization
  * export zippo=    多账号换行或者&
