@@ -88,59 +88,60 @@ flowchart LR
 | 6 | 中国联通（云盘活动） | [unicom_cmf.py](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/unicom_cmf.py) | `unicom_cmf` | 被 unicom_signin.js 调用 | ✅ |
 | 7 | 中国联通（项目说明） | [README-中国联通签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E4%B8%AD%E5%9B%BD%E8%81%94%E9%80%9A%E7%AD%BE%E5%88%B0.md) | — | 文档 | ✅ |
 | 8 | 中国南方航空 | [csair_signin.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/csair_signin.js) | `CSAIR_CK` / `CSAIR_ACCOUNT` | `22 8 * * *` | ✅ |
-| 9 | OPPO 商城（签到） | [oppo_store_daily.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/oppo_store_daily.js) | `oppo_account` / `oppo_ck` | `10 9 * * *` | ✅ |
-| 10 | OPPO 商城（取 CK 面板） | [oppo_ck_panel.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/oppo_ck_panel.js) | 见 [说明](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-OPPO%E5%8F%96CK%E5%B7%A5%E5%85%B7.md) | 手动运行 | ✅ |
-| 11 | OPPO 商城（登录核心） | [oppo_login.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/oppo_login.js) | `OPPO_CHROME` 等 | 被调用 | ✅ |
-| 12 | OPPO 商城（面板界面） | [oppo_ck_panel.html](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/oppo_ck_panel.html) | — | 被面板加载 | ✅ |
-| 13 | 龙湖天街（签到） | [longhu_signin.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/longhu_signin.js) | `longhu_token` | `10 8 * * *` | ✅ |
-| 14 | 龙湖天街（指纹模块） | [longhu_dxrisk.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/longhu_dxrisk.js) | — | 被主脚本 require | ✅ |
-| 15 | 龙湖天街（滑块求解） | [lhbili/](https://github.com/yang7758258/ohhh_QL-Script/blob/main/lhbili%2FREADME-%E6%9D%A5%E6%BA%90%E4%B8%8E%E7%94%A8%E6%B3%95.md) | — | 被主脚本调用 | ✅ |
-| 16 | 龙湖天街（取 Token 工具） | [龙湖取Token.exe](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/%E9%BE%99%E6%B9%96%E5%8F%96Token.exe) | — | 手动运行 | ✅ |
-| 17 | 龙湖天街（项目说明） | [README-龙湖天街签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E9%BE%99%E6%B9%96%E5%A4%A9%E8%A1%97%E7%AD%BE%E5%88%B0.md) | — | 文档 | ✅ |
-| 18 | 雨云（签到） | [rainyun_signin.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/rainyun_signin.js) | `rainyun_account` | `10 0 * * *` | ✅ |
-| 19 | 雨云（人机验证说明） | [见说明](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E9%9B%A8%E4%BA%91%E7%AD%BE%E5%88%B0.md) | — | 内置于浏览器流程 | ✅ |
-| 20 | 雨云（项目说明） | [README-雨云签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E9%9B%A8%E4%BA%91%E7%AD%BE%E5%88%B0.md) | — | 文档 | ✅ |
-| 21 | 活力伊利（签到 + 抽奖） | [yili_daily.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/yili_daily.js) | `yili_ck` | `20 11 * * *` | ✅ |
-| 22 | 活力伊利（项目说明） | [README-伊利签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E4%BC%8A%E5%88%A9%E7%AD%BE%E5%88%B0.md) | — | 文档 | ✅ |
-| 23 | 小天鹅（鹅仔养成 / 数字头像） | [xiaotiane_daily.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/xiaotiane_daily.js) | `XTE_UC_TOKEN` | `20 9 * * *` | ✅ |
-| 24 | 名创优品 MINISO（任务中心） | [miniso_signin.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/miniso_signin.js) | `MINISO_ACCOUNT` | `15 9 * * *` | ✅ |
-| 25 | 哈啰出行（小程序福利中心） | [hellobike_welfare.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/hellobike_welfare.js) | `HELLOBIKE_ACCOUNT` | `20 9 * * *` | ✅ |
-| 26 | 快手极速版（主站金币） | [ks_nebula_daily.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/ks_nebula_daily.js) | `ks_ck` | `5 8,12,18,21 * * *` | ✅ |
-| 27 | 快手极速版（招财鸭） | [ks_duck_signin.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/ks_duck_signin.js) | `ks_ck` | `10 8,12,18,21 * * *` | ✅ |
-| 28 | 快手极速版（抓鸭子） | [ks_catch_duck.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/ks_catch_duck.js) | `ks_ck` | `20 9,15,21 * * *` | ✅ |
-| 29 | 快手极速版（看视频） | [ks_ios_watch.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/ks_ios_watch.js) | `ks_gw` | `0 9,13,19,22 * * *` | ✅ |
-| 30 | 快手极速版（项目说明） | [README-快手极速版.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E5%BF%AB%E6%89%8B%E6%9E%81%E9%80%9F%E7%89%88.md) | — | 文档 | ✅ |
-| 31 | 麦门认证机（麦当劳 MCP） | [maimen_signin.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/maimen_signin.js) | `MAIMEN_MCP_TOKEN` | `10 8 * * *` | ✅ |
-| 32 | 麦门认证机（项目说明） | [README-麦门认证机签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E9%BA%A6%E9%97%A8%E8%AE%A4%E8%AF%81%E6%9C%BA%E7%AD%BE%E5%88%B0.md) | — | 文档 | ✅ |
-| 33 | 淘宝闪购（抽免单 + 幸运星） | [shangou_daily.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/shangou_daily.js) | `SHANGOU_CK` | `20 9 * * *` | ✅ |
-| 34 | 淘宝闪购（项目说明） | [README-淘宝闪购签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E6%B7%98%E5%AE%9D%E9%97%AA%E8%B4%AD%E7%AD%BE%E5%88%B0.md) | — | 文档 | ✅ |
-| 35 | 淘宝闪购（环境变量全表） | [环境变量说明-淘宝闪购.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/%E7%8E%AF%E5%A2%83%E5%8F%98%E9%87%8F%E8%AF%B4%E6%98%8E-%E6%B7%98%E5%AE%9D%E9%97%AA%E8%B4%AD.md) | — | 文档 | ✅ |
-| 36 | 酷狗概念版（任务中心） | [kugou_concept_daily.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/kugou_concept_daily.js) | `KG_CK` | `2 8,12,20 * * *` | ✅ |
-| 37 | 酷狗概念版（提现巡检） | [kugou_withdraw.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/kugou_withdraw.js) | `KG_CK` | 整点前 | ✅ |
-| 38 | 酷狗概念版（项目说明） | [README-酷狗概念版签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E9%85%B7%E7%8B%97%E6%A6%82%E5%BF%B5%E7%89%88%E7%AD%BE%E5%88%B0.md) | — | 文档 | ✅ |
-| 39 | 酷狗概念版（扫码取 CK 说明） | [扫码取CK-使用说明.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/%E6%89%AB%E7%A0%81%E5%8F%96CK-%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E.md) | — | 文档 | ✅ |
-| 40 | 绿地尊享会（每日签到） | [lvdi_zunxiang_signin.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/lvdi_zunxiang_signin.js) | `ld_account` / `ld_openid` | `10 8 * * *` | ✅ |
-| 41 | 绿地尊享会（项目说明） | [README-绿地尊享签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E7%BB%BF%E5%9C%B0%E5%B0%8A%E4%BA%AB%E7%AD%BE%E5%88%B0.md) | — | 文档 | ✅ |
-| 42 | 欧普照明（签到 + 积分商城） | [opple_daily.py](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/opple_daily.py) | `OPPLE_TOKEN` | `5 8 * * *` | ✅ |
-| 43 | 欧普照明（项目说明） | [README-欧普照明签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E6%AC%A7%E6%99%AE%E7%85%A7%E6%98%8E%E7%AD%BE%E5%88%B0.md) | — | 文档 | ✅ |
-| 44 | 顺丰速运+ | [sf_qinglong.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/sf_qinglong.js) | `SfsyUrl` | `0 9 * * *` | ✅ |
-| 45 | 麦斯威尔福利社 | [mswefls.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/mswefls.js) | `mswefls` | `10 12 * * *` | ✅ |
-| 46 | Keep 奖牌 | [keep.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/keep.js) | `Keep` | `10 12 * * *` | ✅ |
-| 47 | 顾家家居 | [gjjj.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/gjjj.js) | `gjjj` | `0 7,17 * * *` | ✅ |
-| 48 | 好奇车生活 | [hqcsh.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/hqcsh.js) | `hqcsh` | `0 6,18 * * *` | ✅ |
-| 49 | 海天美味馆 | [htmwg.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/htmwg.js) | `htmwg` | `0 9,18 * * *` | ✅ |
-| 50 | 健达福利社 | [jdfls.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/jdfls.js) | `jdfls` | `10 11,12 * * *` | ✅ |
-| 51 | 富士 instax | [fsinstax.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/fsinstax.js) | `fsinstax` | `10 8 * * *` | ✅ |
-| 52 | 仰韶会员俱乐部 | [yshyjlb.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/yshyjlb.js) | `yshyjlb` | `10 10,16 * * *` | ✅ |
-| 53 | 毛铺草本荟 | [mpcbh.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/mpcbh.js) | `mpcbh` | `30 8,18 * * *` | ✅ |
-| 54 | 雀巢会员俱乐部 | [qchyjlb.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/qchyjlb.js) | `qchyjlb` | `0 9 * * *` | ✅ |
-| 55 | 日清体验馆 | [rqtyg.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/rqtyg.js) | `rqtyg` | `30 6 * * *` | ✅ |
-| 56 | 爷爷不泡茶 | [yybpc.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/yybpc.js) | `yybpc` | `10 8 * * *` | ✅ |
-| 57 | Zippo 芝宝 | [zippo.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/zippo.js) | `zippo` | `0 0,7 * * *` | ✅ |
-| 58 | 推送模块 | [sendNotify.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/sendNotify.js) | 见文件内注释 | 被调用 | 公共件 |
-| 59 | 远程通知 | [Notice.json](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/Notice.json) | — | 被调用 | 公共件 |
-| 60 | 彩云天气去广告（QX 重写） | [caiyun.qx.rewrite.conf](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/caiyun.qx.rewrite.conf) | — | 客户端本地 | QX 规则 |
-| 61 | 彩云天气去广告（脚本） | [caiyun_ad.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/caiyun_ad.js) | — | 客户端本地 | QX 规则 |
+| 9 | OPPO 商城（签到） | [oppo_store_daily.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/oppo_store_daily.js) | `oppo_ck` | `10 9 * * *` | ✅ |
+| 10 | OPPO 商城（项目说明） | [README-OPPO商城签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-OPPO%E5%95%86%E5%9F%8E%E7%AD%BE%E5%88%B0.md) | — | 文档 | ✅ |
+| 11 | OPPO 商城（取 CK 面板） | [oppo_ck_panel.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/oppo_ck_panel.js) | 见 [说明](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-OPPO%E5%8F%96CK%E5%B7%A5%E5%85%B7.md) | 手动运行 | ✅ |
+| 12 | OPPO 商城（登录核心） | [oppo_login.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/oppo_login.js) | `OPPO_CHROME` 等 | 被调用 | ✅ |
+| 13 | OPPO 商城（面板界面） | [oppo_ck_panel.html](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/oppo_ck_panel.html) | — | 被面板加载 | ✅ |
+| 14 | 龙湖天街（签到） | [longhu_signin.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/longhu_signin.js) | `longhu_token` | `10 8 * * *` | ✅ |
+| 15 | 龙湖天街（指纹模块） | [longhu_dxrisk.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/longhu_dxrisk.js) | — | 被主脚本 require | ✅ |
+| 16 | 龙湖天街（滑块求解） | [lhbili/](https://github.com/yang7758258/ohhh_QL-Script/blob/main/lhbili%2FREADME-%E6%9D%A5%E6%BA%90%E4%B8%8E%E7%94%A8%E6%B3%95.md) | — | 被主脚本调用 | ✅ |
+| 17 | 龙湖天街（取 Token 工具） | [龙湖取Token.exe](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/%E9%BE%99%E6%B9%96%E5%8F%96Token.exe) | — | 手动运行 | ✅ |
+| 18 | 龙湖天街（项目说明） | [README-龙湖天街签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E9%BE%99%E6%B9%96%E5%A4%A9%E8%A1%97%E7%AD%BE%E5%88%B0.md) | — | 文档 | ✅ |
+| 19 | 雨云（签到） | [rainyun_signin.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/rainyun_signin.js) | `rainyun_account` | `10 0 * * *` | ✅ |
+| 20 | 雨云（人机验证说明） | [见说明](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E9%9B%A8%E4%BA%91%E7%AD%BE%E5%88%B0.md) | — | 内置于浏览器流程 | ✅ |
+| 21 | 雨云（项目说明） | [README-雨云签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E9%9B%A8%E4%BA%91%E7%AD%BE%E5%88%B0.md) | — | 文档 | ✅ |
+| 22 | 活力伊利（签到 + 抽奖） | [yili_daily.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/yili_daily.js) | `yili_ck` | `20 11 * * *` | ✅ |
+| 23 | 活力伊利（项目说明） | [README-伊利签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E4%BC%8A%E5%88%A9%E7%AD%BE%E5%88%B0.md) | — | 文档 | ✅ |
+| 24 | 小天鹅（鹅仔养成 / 数字头像） | [xiaotiane_daily.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/xiaotiane_daily.js) | `XTE_UC_TOKEN` | `20 9 * * *` | ✅ |
+| 25 | 名创优品 MINISO（任务中心） | [miniso_signin.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/miniso_signin.js) | `MINISO_ACCOUNT` | `15 9 * * *` | ✅ |
+| 26 | 哈啰出行（小程序福利中心） | [hellobike_welfare.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/hellobike_welfare.js) | `HELLOBIKE_ACCOUNT` | `20 9 * * *` | ✅ |
+| 27 | 快手极速版（主站金币） | [ks_nebula_daily.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/ks_nebula_daily.js) | `ks_ck` | `5 8,12,18,21 * * *` | ✅ |
+| 28 | 快手极速版（招财鸭） | [ks_duck_signin.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/ks_duck_signin.js) | `ks_ck` | `10 8,12,18,21 * * *` | ✅ |
+| 29 | 快手极速版（抓鸭子） | [ks_catch_duck.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/ks_catch_duck.js) | `ks_ck` | `20 9,15,21 * * *` | ✅ |
+| 30 | 快手极速版（看视频） | [ks_ios_watch.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/ks_ios_watch.js) | `ks_gw` | `0 9,13,19,22 * * *` | ✅ |
+| 31 | 快手极速版（项目说明） | [README-快手极速版.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E5%BF%AB%E6%89%8B%E6%9E%81%E9%80%9F%E7%89%88.md) | — | 文档 | ✅ |
+| 32 | 麦门认证机（麦当劳 MCP） | [maimen_signin.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/maimen_signin.js) | `MAIMEN_MCP_TOKEN` | `10 8 * * *` | ✅ |
+| 33 | 麦门认证机（项目说明） | [README-麦门认证机签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E9%BA%A6%E9%97%A8%E8%AE%A4%E8%AF%81%E6%9C%BA%E7%AD%BE%E5%88%B0.md) | — | 文档 | ✅ |
+| 34 | 淘宝闪购（抽免单 + 幸运星） | [shangou_daily.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/shangou_daily.js) | `SHANGOU_CK` | `20 9 * * *` | ✅ |
+| 35 | 淘宝闪购（项目说明） | [README-淘宝闪购签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E6%B7%98%E5%AE%9D%E9%97%AA%E8%B4%AD%E7%AD%BE%E5%88%B0.md) | — | 文档 | ✅ |
+| 36 | 淘宝闪购（环境变量全表） | [环境变量说明-淘宝闪购.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/%E7%8E%AF%E5%A2%83%E5%8F%98%E9%87%8F%E8%AF%B4%E6%98%8E-%E6%B7%98%E5%AE%9D%E9%97%AA%E8%B4%AD.md) | — | 文档 | ✅ |
+| 37 | 酷狗概念版（任务中心） | [kugou_concept_daily.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/kugou_concept_daily.js) | `KG_CK` | `2 8,12,20 * * *` | ✅ |
+| 38 | 酷狗概念版（提现巡检） | [kugou_withdraw.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/kugou_withdraw.js) | `KG_CK` | 整点前 | ✅ |
+| 39 | 酷狗概念版（项目说明） | [README-酷狗概念版签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E9%85%B7%E7%8B%97%E6%A6%82%E5%BF%B5%E7%89%88%E7%AD%BE%E5%88%B0.md) | — | 文档 | ✅ |
+| 40 | 酷狗概念版（扫码取 CK 说明） | [扫码取CK-使用说明.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/%E6%89%AB%E7%A0%81%E5%8F%96CK-%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E.md) | — | 文档 | ✅ |
+| 41 | 绿地尊享会（每日签到） | [lvdi_zunxiang_signin.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/lvdi_zunxiang_signin.js) | `ld_account` / `ld_openid` | `10 8 * * *` | ✅ |
+| 42 | 绿地尊享会（项目说明） | [README-绿地尊享签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E7%BB%BF%E5%9C%B0%E5%B0%8A%E4%BA%AB%E7%AD%BE%E5%88%B0.md) | — | 文档 | ✅ |
+| 43 | 欧普照明（签到 + 积分商城） | [opple_daily.py](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/opple_daily.py) | `OPPLE_TOKEN` | `5 8 * * *` | ✅ |
+| 44 | 欧普照明（项目说明） | [README-欧普照明签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E6%AC%A7%E6%99%AE%E7%85%A7%E6%98%8E%E7%AD%BE%E5%88%B0.md) | — | 文档 | ✅ |
+| 45 | 顺丰速运+ | [sf_qinglong.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/sf_qinglong.js) | `SfsyUrl` | `0 9 * * *` | ✅ |
+| 46 | 麦斯威尔福利社 | [mswefls.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/mswefls.js) | `mswefls` | `10 12 * * *` | ✅ |
+| 47 | Keep 奖牌 | [keep.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/keep.js) | `Keep` | `10 12 * * *` | ✅ |
+| 48 | 顾家家居 | [gjjj.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/gjjj.js) | `gjjj` | `0 7,17 * * *` | ✅ |
+| 49 | 好奇车生活 | [hqcsh.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/hqcsh.js) | `hqcsh` | `0 6,18 * * *` | ✅ |
+| 50 | 海天美味馆 | [htmwg.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/htmwg.js) | `htmwg` | `0 9,18 * * *` | ✅ |
+| 51 | 健达福利社 | [jdfls.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/jdfls.js) | `jdfls` | `10 11,12 * * *` | ✅ |
+| 52 | 富士 instax | [fsinstax.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/fsinstax.js) | `fsinstax` | `10 8 * * *` | ✅ |
+| 53 | 仰韶会员俱乐部 | [yshyjlb.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/yshyjlb.js) | `yshyjlb` | `10 10,16 * * *` | ✅ |
+| 54 | 毛铺草本荟 | [mpcbh.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/mpcbh.js) | `mpcbh` | `30 8,18 * * *` | ✅ |
+| 55 | 雀巢会员俱乐部 | [qchyjlb.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/qchyjlb.js) | `qchyjlb` | `0 9 * * *` | ✅ |
+| 56 | 日清体验馆 | [rqtyg.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/rqtyg.js) | `rqtyg` | `30 6 * * *` | ✅ |
+| 57 | 爷爷不泡茶 | [yybpc.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/yybpc.js) | `yybpc` | `10 8 * * *` | ✅ |
+| 58 | Zippo 芝宝 | [zippo.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/zippo.js) | `zippo` | `0 0,7 * * *` | ✅ |
+| 59 | 推送模块 | [sendNotify.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/sendNotify.js) | 见文件内注释 | 被调用 | 公共件 |
+| 60 | 远程通知 | [Notice.json](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/Notice.json) | — | 被调用 | 公共件 |
+| 61 | 彩云天气去广告（QX 重写） | [caiyun.qx.rewrite.conf](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/caiyun.qx.rewrite.conf) | — | 客户端本地 | QX 规则 |
+| 62 | 彩云天气去广告（脚本） | [caiyun_ad.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/caiyun_ad.js) | — | 客户端本地 | QX 规则 |
 
 ---
 
@@ -250,12 +251,10 @@ export CSAIR_NOTIFY="0"                        # 关闭推送
 </details>
 
 <details>
-<summary><b>OPPO 商城 oppo_store_daily.js</b>  ·  <code>oppo_account</code> / <code>oppo_ck</code></summary>
+<summary><b>OPPO 商城 oppo_store_daily.js</b>  ·  <code>oppo_ck</code></summary>
 
 ```bash
-# 二选一，也可以都配（oppo_account 优先，oppo_ck 作兜底）
-export oppo_account="手机号#密码"        # 推荐，自动登录，多账号换行
-export oppo_ck="TOKEN_eyJhbGciOi..."     # 兜底，TOKENSID 约 30 天 / 也接受 NEWOPPOSID=xxx
+export oppo_ck="TOKENSID=TOKEN_eyJhbGciOi..."   # 必填，多账号换行
 
 # 可选
 export oppo_push="on"                    # on / off / dry（dry 只打印不发送）
@@ -264,24 +263,28 @@ export oppo_browse="on"                  # 任务前真去 GET 一次落地页
 export oppo_raffle_max="20"              # 单活动最多抽几次
 export oppo_activities=""                # 追加任务活动 ID，逗号分隔
 export oppo_raffles=""                   # 追加抽奖活动 ID，逗号分隔
-export oppo_sign_activity="2116078703745441792"
-export oppo_login_off="off"              # on = 跳过密码登录，只用 oppo_ck
+export oppo_sign_activity=""             # 签到活动 ID，留空则页面自动发现
 export oppo_debug="off"                  # on = 打印原始响应
 ```
 
-密码登录需要本机有浏览器（自动探测 Chrome / Edge）：
+| 变量 | 必需 | 默认 | 说明 |
+| :--- | :---: | :--- | :--- |
+| `oppo_ck` | ✅ | — | 四种写法：`TOKENSID=TOKEN_…` / `NEWOPPOSID=eyJ…` / 裸 `eyJpdiI6…` / 整条 Cookie |
+| `oppo_sign_activity` | ⬜ | 自动发现 | 签到活动 ID，**活动每月换一次**，不设则从页面 activityInfo 自动发现 |
+| `oppo_push` | ⬜ | `on` | on / off / dry |
+| `oppo_delay` | ⬜ | `3-8` | 多账号间隔（秒） |
+| `oppo_browse` | ⬜ | `on` | 任务前真去 GET 一次落地页 |
+| `oppo_raffle_max` | ⬜ | `20` | 单活动最多抽几次 |
+| `oppo_activities` / `oppo_raffles` | ⬜ | 空 | 追加任务 / 抽奖活动 ID，逗号分隔 |
+| `oppo_debug` | ⬜ | `off` | on = 打印原始响应 |
 
-```bash
-export OPPO_CHROME=""                    # 浏览器可执行文件路径
-export OPPO_BROWSER_PROFILE="~/.oppo-store-profile"   # 持久化才有会话复用
-export OPPO_HEADLESS="1"                 # 0 = 有头，本地排错用
-export OPPO_DEBUG_PORT="9333"            # CDP 端口
-export OPPO_SMS_CODE=""                  # 触发短信二次验证时用
-export OPPO_SMS_FILE=""                  # 短信验证码文件（脚本轮询）
-```
-
-> 三个文件要一起放：`oppo_store_daily.js` + `oppo_login.js` + `sendNotify.js`。
-
+> **v1.3 起密码登录已移除** —— `oppo_account` / `oppo_login_off` / `OPPO_CHROME` 这一整套变量都不再需要。
+> 那条链被「11208 账号登录环境存在风险」锁死，且是**账号级不是 IP 级**，反复重试只会延长锁定期。
+> 现在脚本不再启动浏览器，跑一次 2 秒（原来 109 秒）。
+>
+> 换 CK 用本地工具 `OPPO商城取CK.exe`（短信登录，手动输验证码），或部署 `oppo_ck_panel.js` 网页版面板。
+>
+> 完整说明（CK 四种写法、签到活动自动发现、常见问题）：[README-OPPO商城签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-OPPO%E5%95%86%E5%9F%8E%E7%AD%BE%E5%88%B0.md)
 </details>
 
 <details>
@@ -696,6 +699,7 @@ export sf_tasks="off"                          # 跳过任务只签到
 | 日期 | 内容 |
 |:---|:---|
 | **2026-12-02**（三） | 🚫 **新增彩云天气去广告（Quantumult X 规则）**：`caiyun_ad.js` + `caiyun.qx.rewrite.conf` + `caiyun.qx.adreject.list` + `caiyun.qx.boxjs.json`（iOS 7.63.5 全量抓包 1061 条 / 53 域名；开屏 010/011、信息流原生 020/021/022/030/031/032、插屏 041/042、元启之光聚合 SDK 四接口、双域 SSP 竞价、首页弹窗含 `ad_on_close` 二次曝光、`AD20~AD32` 卡片位重排、`guide_svip` 推广卡，一律「返回结构合法空响应」而非断连，不进失败重试分支）<br>📄 [README-彩云天气去广告.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E5%BD%A9%E4%BA%91%E5%A4%A9%E6%B0%94%E5%8E%BB%E5%B9%BF%E5%91%8A.md) · [逆向报告](https://github.com/yang7758258/ohhh_QL-Script/blob/main/REPORT-%E5%BD%A9%E4%BA%91%E5%A4%A9%E6%B0%94%E9%80%86%E5%90%91.md)<br>🔒 隐私审查：规则与报告不含 device_id / user_id / idfv / 业务 token，抓包内标识符全部脱敏 |
+| **2026-12-04**（二） | 🛍 **OPPO 商城 v1.3**：`oppo_store_daily.js` **移除密码登录**（`oppo_account` 那套变量全部作废）—— 11208 风控是账号级不是 IP 级，重试只会延长锁定；签到活动 ID 改为页面 `activityInfo` 自动发现 + 周期守卫；`launchChrome` 清僵尸 CDP 修青龙 `Page.enable` 超时<br>⚡ 跑一次 **2 秒**（原来启动浏览器 109 秒）<br>📄 [README-OPPO商城签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-OPPO%E5%95%86%E5%9F%8E%E7%AD%BE%E5%88%B0.md) 首次发布<br>🔒 隐私审查：无手机号 / 真实令牌 / 青龙凭据 / 本机路径 |
 | **2026-12-04** | 💡 **新增欧普照明**：`opple_daily.py`（每日签到 10 分 + 案例分享 20 分、会员资产与等级、京东E卡兑换进度带「还差多少分 / 预计几天」，推送按微信读书单行 Bullet 排版）<br>📄 [README-欧普照明签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E6%AC%A7%E6%99%AE%E7%85%A7%E6%98%8E%E7%AD%BE%E5%88%B0.md) 含 Token 获取、商城 47 件快照与常见问题<br>🔒 隐私审查：移除真实 JWT 前缀、掩码手机号、青龙地址与抓包文件路径 |
 | **2026-12-03** | 🔧 **修复青龙拉库识别不了脚本名**：50 个脚本的头部统一补 `new Env('任务名')`，青龙现在直接显示中文任务名而不是文件名<br>⏰ 33 个可运行脚本补 `cron "..."`（带引号），拉库即自动建定时任务；17 个辅助模块只给名字不建任务<br>🐛 修 `hqcsh.js` / `htmwg.js` / `zippo.js` 的 cron 缺引号（原本写 `cron 0 6,18 * * *`，青龙认不出来）<br>📄 快速开始补拉库命令与排错说明 |
 | **2026-12-02**（二） | 🏨 **新增绿地尊享会**：`lvdi_zunxiang_signin.js`（H5 免签通道 + 账号密码登录 + CK 自动续期 + AJ-Captcha 滑块自解，连签 1~6 天 +5 分、第 7 天 +15 分，奖励自动领取）<br>📄 [README-绿地尊享签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E7%BB%BF%E5%9C%B0%E5%B0%8A%E4%BA%AB%E7%AD%BE%E5%88%B0.md) 含「为什么只走 H5 域名」、滑块算法还原与实测记录<br>🔒 隐私审查：移除青龙地址与密码、真实手机号、memberId、openid 与 memberToken |
