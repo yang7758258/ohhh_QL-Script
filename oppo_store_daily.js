@@ -2,20 +2,17 @@
  *  项目名称：OPPO 商城（每日签到 + 日常任务 + 活动任务 + 抽奖）
  *  脚本文件：oppo_store_daily.js
  *  更新说明：
- *    2026-11-02  Mist  仓库整理：统一项目标识、清理隐私信息
+ *    2026-11-01  Mist  首版：签到 / 日常任务 / 活动任务 / 抽奖
+ *    2026-11-02  Mist  oppo_ck 支持裸 NEWOPPOSID（eyJpdiI6 特征识别）
+ *    2026-12-04  Mist  v1.3 移除密码登录只走 oppo_ck（密码链被 11208 风控锁死）；
+ *                     签到活动 ID 改为页面自动发现 + 周期守卫；launchChrome 清僵尸 CDP 修 Page.enable 超时
+ * -------------------------------------------------------------------------
+ *  Author : Mist
+ *  声明   : 仅供个人学习与技术研究，仅用于自己有权操作的账号，风险自负
  * -------------------------------------------------------------------------
  *  cron "10 9 * * *" oppo_store_daily.js
  *  new Env('OPPO 商城（签到）');
- */
-/**
- * ============================================================================
- *  OPPO 商城 · 每日签到 + 日常任务 + 活动任务 + 抽奖（青龙面板版 · 纯 HTTP 零依赖）
- * ============================================================================
- *
- *  作   者：Mist
- *  版   本：v1.1
- *  适配版本：OPPO 商城 iOS 5.3.0（s_version=500300），Android 同一套接口
- *  凭   证：TOKENSID（UC 二级令牌），抓包一次，有效期约 30 天
+ * -------------------------------------------------------------------------
  *
  * ----------------------------------------------------------------------------
  *  【这条路是怎么走通的】
@@ -33,14 +30,14 @@
  *      （exp 在 JWT 里是「毫秒」不是「秒」，直接 Date.now() 比，别除以 1000。）
  *
  *  二、签到：一次 GET 判状态，一次 POST 拿分
- *      GET  /marketing/cumulativeSignIn/getSignInDetail?activityId=2116078703745441792
+ *      GET  /marketing/cumulativeSignIn/getSignInDetail?activityId=<当前签到活动>
  *           → data.todaySignIn   true = 今天签过了
  *           → data.signInDayNum  累计签到天数
  *           → data.baseAwards[]  这 7 天的档位，signTime 是日期
  *      POST /marketing/cumulativeSignIn/signIn
  *           {"activityId","creditsAddActionId","business":1}
  *           → data.awardType=1 就是积分，data.awardValue 是本次拿几分
- *      注意：这个签到活动的 activityId（2116078703745441792）和
+ *      注意：签到活动的 activityId 每月换一次（页面 activityInfo 里带活动名那条），
  *      任务活动的 activityId 不是一个，别混用。
  *
  *  三、任务：一次上报就完成，不用真的去浏览
@@ -98,7 +95,7 @@
  *      脚本启动时会去 hd.opposhop.cn/bp/b371ce270f7509f0 这页把它抓下来，
  *      抓不到才用内置默认值，所以将来换了也不用改代码。
  *
- *  六、账号密码登录：走不通，别浪费时间
+ *  六、账号密码登录：已从本脚本移除（只保留 Cookie 登录）
  *      App 里「账号密码登录」走的不是商城接口，是 UC 账号中心：
  *          POST uc-client-cn.heytapmobi.com/identity/v1/authn/{check,validate,login}
  *      这三个接口的请求体和响应体都是加密的（application/encrypted-json）——
@@ -112,6 +109,15 @@
  *      最后拿 secondaryTokenMap["com.oppo.store"] 换 TOKENSID。
  *      纯 HTTP 复刻这一整条链的收益极低，而 TOKENSID 一次能用一个月。
  *      → 所以脚本用 TOKENSID（CK），30 天换一次，换的时候 30 秒的事。
+ *      另外实测这条链会被「11208 账号登录环境存在风险」拦死，且是账号级不是 IP 级，
+ *      反复重试只会延长锁定期。v1.3 起彻底移除密码登录，只认 oppo_ck。
+ *      需要换 CK 就跑 OPPO商城取CK.exe（本地工具，短信登录 / 手动输码）。
+ *
+ *  6.1 三种 CK 写法都认
+ *      TOKENSID=TOKEN_eyJhbGci...   App 令牌，约 30 天，优先
+ *      NEWOPPOSID=eyJpdiI6...       Web 令牌，约 1 天
+ *      eyJpdiI6...                  裸 NEWOPPOSID（靠 eyJpdiI6 特征识别）
+ *      整条 Cookie 粘进来也会自己抠。
  *
  * ----------------------------------------------------------------------------
  *  【TOKENSID 怎么抓】（iPhone / Android 都行）
@@ -140,7 +146,7 @@
  *    oppo_raffle_max 20          单个抽奖活动最多抽几次，默认 20
  *    oppo_activities             追加任务活动 ID，逗号分隔
  *    oppo_raffles                追加抽奖活动 ID，逗号分隔
- *    oppo_sign_activity          覆盖签到活动 ID（活动换了才要改）
+ *    oppo_sign_activity          手动指定签到活动 ID（不设则自动从页面发现）
  *    oppo_credits_add            覆盖 creditsAddActionId（一般不用填）
  *    oppo_credits_deduct         覆盖 creditsDeductActionId（一般不用填）
  *    oppo_debug     on/off       打印每个请求的原始响应
@@ -152,7 +158,7 @@
  * ----------------------------------------------------------------------------
  *  【已知活动 ID（2026-11-01 抓包实测）】
  * ----------------------------------------------------------------------------
- *  签到        2116078703745441792   累计签到（7 天一轮，每天 2 分）
+ *  签到        自动发现（页面 activityInfo）  累计签到（7 天一轮，每天 2 分）
  *  任务        1919591795180969984   【积分商城】任务（每日 10+ 个浏览任务）
  *  任务        2109541068549922816   11.11 省心焕新季-福利会场抽奖任务
  *  任务        2115337871702630400   自在出发 尽兴开拍 抽奖任务
@@ -177,7 +183,6 @@
  *  3. 请勿用于批量注册、代签到、售卖等商业用途；请勿高频调用。
  *  4. 脚本不收集、不上传任何账号信息，所有凭据只在你自己的青龙里。
  * ============================================================================
- */
 'use strict';
 
 const fs = require('fs');
@@ -187,14 +192,6 @@ const http = require('http');
 const zlib = require('zlib');
 const crypto = require('crypto');
 const { URL } = require('url');
-
-// 账号密码登录模块（浏览器驱动，同目录）
-let loginModule = null;
-try {
-    loginModule = require(path.join(__dirname, 'oppo_login.js'));
-} catch (e) {
-    loginModule = null;
-}
 
 // ============================================================================
 // 一、配置
@@ -213,14 +210,20 @@ const ENV_SIGN_ACT = 'oppo_sign_activity';
 const ENV_CREDITS_ADD = 'oppo_credits_add';
 const ENV_CREDITS_DEDUCT = 'oppo_credits_deduct';
 const ENV_DEBUG = 'oppo_debug';
-const ENV_ACCOUNT = 'oppo_account';
-const ENV_LOGIN_OFF = 'oppo_login_off';
 
 const HOST = 'https://hd.opposhop.cn';
 const API = '/api/cn/oapi/marketing';
 
-/** 签到活动（累计签到，7 天一轮） */
-const SIGN_ACTIVITY = String(process.env[ENV_SIGN_ACT] || '2116078703745441792').trim();
+/**
+ * 签到活动（累计签到，7 天一轮）
+ * 活动每月换一次，写死会静默失效 —— 所以默认从「积分乐园会场」页面配置里自动发现，
+ * 只有自动发现失败才用内置兜底值，显式设了 oppo_sign_activity 就完全听环境的。
+ */
+const SIGN_ACTIVITY_ENV = String(process.env[ENV_SIGN_ACT] || '').trim();
+const SIGN_ACTIVITY_FALLBACK = '2127323960231337984';
+let SIGN_ACTIVITY = SIGN_ACTIVITY_ENV || SIGN_ACTIVITY_FALLBACK;
+/** 自动发现到的活动名，仅用于日志展示 */
+let SIGN_ACTIVITY_NAME = '';
 
 /** 积分增减 actionId：商城「积分乐园会场」页面 window.__APP__.scoreId 里的固定值 */
 let CREDITS_ADD = String(process.env[ENV_CREDITS_ADD] || '1788913e6d9e4683b8b9ab0088733560').trim();
@@ -229,6 +232,8 @@ let CREDITS_DEDUCT = String(process.env[ENV_CREDITS_DEDUCT] || 'd5e44c73030a4b12
 /** 任务活动：[活动 ID, 显示名] */
 const TASK_ACTIVITIES = [
     ['1919591795180969984', '【积分商城】任务'],
+    // 下面这几个是 2026-11.11 的活动，已下线（queryTaskList 返回 0 个任务）——
+    // 留着是为了活动回头时脚本不用改；跑的时候会自动跳过。
     ['2109541068549922816', '11.11 省心焕新季-福利会场'],
     ['2115337871702630400', '自在出发 尽兴开拍'],
     ['2114637499455512576', '双11宠粉头条'],
@@ -389,37 +394,9 @@ function tokenExpiry(token) {
 }
 
 /**
- * 账号来源（两路，可混用）：
- *   oppo_account  手机号#密码           → 运行时自动登录换 NEWOPPOSID（推荐）
- *   oppo_ck       TOKENSID / 整条 Cookie → 直接当 CK 用（30 天，登录失败时的兜底）
+ * 账号来源：只有一路 —— oppo_ck（Cookie / TOKENSID / NEWOPPOSID）
+ * 密码登录已移除：那条链一直被风控 11208 拦，跑起来纯浪费一次浏览器启动。
  */
-function parsePasswordAccounts() {
-    const raw = String(process.env[ENV_ACCOUNT] || '').trim();
-    const out = [];
-    for (const ln of raw.split(/[\n\r]+/)) {
-        const s = ln.trim();
-        if (!s || s.startsWith('#')) continue;
-        // 手机号#密码   （密码里允许再出现 #，所以只切第一刀）
-        const i = s.indexOf('#');
-        if (i <= 0) continue;
-        const phone = s.slice(0, i).trim();
-        const password = s.slice(i + 1).trim();
-        if (!/^1[3-9]\d{9}$/.test(phone) || !password) continue;
-        out.push({
-            name: phone.slice(0, 3) + '****' + phone.slice(-2),
-            phone,
-            password,
-            cookie: null,
-            token: null,
-            exp: 0,
-            guid: crypto.createHash('md5').update(phone).digest('hex')
-                .replace(/^(.{8})(.{4})(.{4})(.{4})(.{12}).*$/, '$1-$2-$3-$4-$5').toUpperCase(),
-            bizSessionId: crypto.createHash('md5').update(phone + '|biz').digest('hex').toUpperCase().slice(0, 32),
-        });
-    }
-    return out;
-}
-
 function parseAccounts() {
     const raw = String(process.env[ENV_CK] || process.env[ENV_CK_ALT] || '').trim();
     const out = [];
@@ -429,7 +406,10 @@ function parseAccounts() {
         // 支持三种写法：整条 Cookie / TOKENSID=xxx / 裸 TOKEN_xxx
         // 注意用 (?:^|;\s*) 锚定，否则会误匹配 ENCODE_TOKENSID=
         // 也支持直接贴 NEWOPPOSID=（密码登录的产物，1 天有效期）
-        const nid = s.match(/(?:^|;\s*)NEWOPPOSID=([^;]+)/);
+        // 裸 NEWOPPOSID 也认：base64 解出来是 {"iv":..,"value":..,"mac":..}，特征就是 eyJpdiI6 开头。
+        // 不认的话它会掉进下面的 TOKENSID 分支，变成 "TOKENSID=<一串 NEWOPPOSID>"，必挂。
+        const nidLike = /^eyJpdiI6[A-Za-z0-9+/=]{20,}$/.test(s);
+        const nid = s.match(/(?:^|;\s*)NEWOPPOSID=([^;]+)/) || (nidLike ? [s, s] : null);
         if (nid) {
             const v = nid[1].trim();
             if (!v) continue;
@@ -442,7 +422,6 @@ function parseAccounts() {
                     .replace(/^(.{8})(.{4})(.{4})(.{4})(.{12}).*$/, '$1-$2-$3-$4-$5').toUpperCase(),
                 bizSessionId: crypto.createHash('md5').update(v + '|biz').digest('hex').toUpperCase().slice(0, 32),
                 name: '账号' + (out.length + 1),
-                fallback: true,
             });
             continue;
         }
@@ -466,11 +445,9 @@ function parseAccounts() {
                 .toUpperCase(),
             bizSessionId: crypto.createHash('md5').update(token + '|biz').digest('hex').toUpperCase().slice(0, 32),
             name: '账号' + (out.length + 1),
-            fallback: true,
         });
     }
-    // 密码账号排前面（优先用密码登录），CK 账号作为兜底
-    return parsePasswordAccounts().concat(out);
+    return out;
 }
 
 function maskToken(t) {
@@ -485,7 +462,7 @@ function maskToken(t) {
 
 function buildHeaders(acc, extra) {
     // NEWOPPOSID 是 Web 域 cookie，配 Web UA 更自然；TOKENSID 走 App UA
-    const isWeb = !!(acc.phone || acc.isWeb);
+    const isWeb = !!acc.isWeb;
     const h = {
         'User-Agent': isWeb ? UA_WEB : UA,
         Accept: 'application/json, text/plain, */*',
@@ -558,7 +535,41 @@ async function fetchProfile(acc) {
     return { ok: true, nick: j.data.userNickName || '', amount: Number(j.data.amount || 0), level: j.data.userLevel };
 }
 
-/** 从「积分乐园会场」页面配置里取 creditsAddActionId / creditsDeductActionId */
+/**
+ * 只发现签到活动 ID（不需要登录态，页面公开）。
+ * main() 一进来就调用，这样日志里从第一行起显示的就是正确的活动。
+ */
+async function discoverSignActivityOnly() {
+    if (SIGN_ACTIVITY_ENV) return;
+    try {
+        const fake = { cookie: '', guid: randHex(8) + '-' + randHex(4) + '-' + randHex(4) + '-' + randHex(4) + '-' + randHex(12), bizSessionId: randHex(32).toUpperCase() };
+        const res = await request({
+            url: HOST + '/bp/b371ce270f7509f0?nightModelEnable=true',
+            headers: buildHeaders(fake, { Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8' }),
+            timeout: 15000,
+        });
+        const t = String(res.text || '');
+        const hit = t.match(/"activityId":"(\d{15,})","activityName":"([^"]*(?:签到|簽到)[^"]*)"/);
+        if (hit) {
+            SIGN_ACTIVITY = hit[1];
+            SIGN_ACTIVITY_NAME = hit[2];
+        }
+        // 任务活动：页面里 taskActivityInfo 就是「做任务 赚积分」那一块
+        const th = t.match(/"taskActivityInfo":\{"activityId":"(\d{15,})","activityName":"([^"]*)"\}/);
+        if (th && !TASK_ACTIVITIES.some((x) => x[0] === th[1])) {
+            TASK_ACTIVITIES.unshift([th[1], th[2]]);
+        }
+    } catch (e) {
+        if (DEBUG) console.log('      ↳ 预取活动失败，用兜底值：' + e.message);
+    }
+}
+
+/**
+ * 从「积分乐园会场」页面配置里取：
+ *   - creditsAddActionId / creditsDeductActionId（积分增减）
+ *   - 当前签到活动 ID（页面里 activityInfo.activityName 含「签到」的那一条）
+ * 一次请求把三样都拿到，省一次往返。
+ */
 async function discoverCredits(acc) {
     try {
         const res = await request({
@@ -571,9 +582,23 @@ async function discoverCredits(acc) {
         const d = t.match(/"creditsDeductActionId":"([0-9a-f]{16,})"/);
         if (a) CREDITS_ADD = a[1];
         if (d) CREDITS_DEDUCT = d[1];
-        if (DEBUG) console.log('      ↳ creditsAdd=' + CREDITS_ADD + ' creditsDeduct=' + CREDITS_DEDUCT);
+
+        // 签到/任务活动在 main() 启动时已经发现过了，这里只复核一次（页面偶尔会换）
+        if (!SIGN_ACTIVITY_ENV) {
+            const hit = t.match(/"activityId":"(\d{15,})","activityName":"([^"]*(?:签到|簽到)[^"]*)"/);
+            if (hit) { SIGN_ACTIVITY = hit[1]; SIGN_ACTIVITY_NAME = hit[2]; }
+        }
+        const th2 = t.match(/"taskActivityInfo":\{"activityId":"(\d{15,})","activityName":"([^"]*)"\}/);
+        if (th2 && !TASK_ACTIVITIES.some((x) => x[0] === th2[1])) {
+            TASK_ACTIVITIES.unshift([th2[1], th2[2]]);
+        }
+
+        if (DEBUG) {
+            console.log('      ↳ creditsAdd=' + CREDITS_ADD + ' creditsDeduct=' + CREDITS_DEDUCT);
+            console.log('      ↳ signActivity=' + SIGN_ACTIVITY + (SIGN_ACTIVITY_NAME ? ' (' + SIGN_ACTIVITY_NAME + ')' : ''));
+        }
     } catch (e) {
-        if (DEBUG) console.log('      ↳ 取积分 actionId 失败，用内置默认值：' + e.message);
+        if (DEBUG) console.log('      ↳ 取页面配置失败，用内置默认值：' + e.message);
     }
 }
 
@@ -589,6 +614,22 @@ async function doSignIn(acc) {
     }
     const d = detail.data;
     const days = Number(d.signInDayNum || 0);
+
+    // 活动换月时最容易踩的坑：ID 还「能查到」，但周期已经是上一轮，
+    // baseAwards 里根本没有今天的日期 —— 这时候硬签也是白签。
+    const today = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+    const awardDays = Array.isArray(d.baseAwards) ? d.baseAwards.map((x) => String(x.signTime || '')) : [];
+    if (awardDays.length && today < awardDays[0]) {
+        return { status: 'fail', msg: '签到活动未开始（周期从 ' + awardDays[0] + ' 起）', days };
+    }
+    if (awardDays.length && today > awardDays[awardDays.length - 1]) {
+        return {
+            status: 'fail',
+            msg: '签到活动已过期（周期 ' + awardDays[0] + ' ~ ' + awardDays[awardDays.length - 1] +
+                '，今天 ' + today + '）—— 活动换月了，检查 oppo_sign_activity 或等自动发现',
+            days,
+        };
+    }
 
     if (d.todaySignIn === true) {
         return { status: 'already', msg: '今日已签到' + (days ? '（累计 ' + days + ' 天）' : ''), days };
@@ -696,6 +737,11 @@ async function runActivityTasks(acc, activityId, activityName) {
     const data = await queryTaskList(acc, activityId);
     if (!data || !Array.isArray(data.taskDTOList)) {
         console.log('   📋 ' + padR(activityName, 26) + ' 已结束或无任务');
+        return stat;
+    }
+    if (!data.taskDTOList.length) {
+        console.log('   📋 ' + padR(activityName, 26) + ' 已结束（0 个任务，活动下线了）');
+        stat.ended = true;
         return stat;
     }
     const now = Date.now();
@@ -1024,8 +1070,8 @@ function buildPushText(results) {
         if (r.status === 'dead' || r.status === 'fail') {
             out.push(kv('原因', r.reason || (r.status === 'dead' ? '凭据失效' : '运行失败'), 6));
             out.push('');
-            out.push('   👉 重新登录后覆盖青龙变量 oppo_account');
-            out.push('      或抓包更新 oppo_ck');
+            out.push('   👉 更新青龙变量 oppo_ck');
+            out.push('      抓包 hd.opposhop.cn → Cookie 里的 TOKENSID / NEWOPPOSID');
             return;
         }
 
@@ -1144,79 +1190,44 @@ async function pushNotify(title, text) {
 async function main() {
     console.log('');
     console.log('  ╔══════════════════════════════════════════════════════════╗');
-    console.log('  ║   OPPO 商城 · 签到 + 日常任务 + 活动任务 + 抽奖   v1.1    ║');
+    console.log('  ║   OPPO 商城 · 签到 + 日常任务 + 活动任务 + 抽奖   v1.3    ║');
     console.log('  ╚══════════════════════════════════════════════════════════╝');
+
+    // 先把签到活动 ID 找出来（页面公开，不需要登录），后面日志才准
+    await discoverSignActivityOnly();
 
     const accounts = parseAccounts();
     if (!accounts.length) {
         console.log('');
         console.log('  ❌ 未配置任何账号');
         console.log('');
-        console.log('     青龙 → 环境变量 → 新建（二选一，也可以都配）：');
+        console.log('     青龙 → 环境变量 → 新建：');
         console.log('');
-        console.log('       oppo_account = 手机号#密码         ← 推荐，自动登录');
-        console.log('       oppo_ck      = TOKEN_eyJhbGci…     ← 兜底，约 30 天');
+        console.log('       oppo_ck = TOKENSID=TOKEN_eyJhbGci…   ← App 令牌，约 30 天（推荐）');
+        console.log('       oppo_ck = NEWOPPOSID=eyJpdiI6…       ← Web 令牌，约 1 天');
+        console.log('       oppo_ck = 整条 Cookie 也行           ← 脚本自己抠');
         console.log('');
-        console.log('     多账号换行分隔');
+        console.log('     多账号换行分隔。拿不到 CK 用 OPPO商城取CK.exe（本地工具）');
         process.exit(1);
     }
 
-    // 密码账号：先登录换 NEWOPPOSID（靠持久 profile 复用会话，尽量不真登录）
-    const useLogin = !/^(0|off|false|no|n)$/i.test(String(process.env[ENV_LOGIN_OFF] || '').trim());
-    for (const acc of accounts) {
-        if (!acc.phone) continue;
-        if (!useLogin) {
-            console.log('   ⚠️  ' + acc.name + ' 已关闭密码登录（oppo_login_off），跳过');
-            acc.cookie = null;
-            continue;
-        }
-        if (!loginModule) {
-            acc.cookie = null;
-            acc.loginError = '缺少 oppo_login.js';
-            console.log('   ❌ ' + acc.name + ' 登录模块 oppo_login.js 没找到（需与主脚本同目录）');
-            continue;
-        }
-        console.log('');
-        console.log('   🔐 ' + acc.name + ' 登录中…');
-        try {
-            const lr = await loginModule.getOpposhopCookie({
-                phone: acc.phone,
-                password: acc.password,
-                headless: true,
-                log: (m) => console.log('      ' + m),
-            });
-            acc.cookie = lr.cookie;
-            acc.via = lr.via;
-            acc.exp = lr.expires > 0 ? lr.expires * 1000 : 0;
-            console.log('   ✅ ' + acc.name + ' 登录成功（' + (lr.via === 'silent' ? '会话复用' : '账号密码') + '）');
-        } catch (e) {
-            acc.cookie = null;
-            acc.loginError = e && e.message ? e.message : String(e);
-            console.log('   ❌ ' + acc.name + ' 登录失败：' + acc.loginError);
-        }
-    }
-
-    // 密码登录成功 = 兜底 CK 用不上了，丢掉，免得同一个账号跑两遍
-    const loginOk = accounts.some((a) => a.phone && a.cookie);
-    const usable = accounts.filter((a) => a.cookie && (!loginOk || !a.fallback));
+    // 只有 CK 一条路：全部直接用，没有登录环节
+    const usable = accounts.filter((a) => a.cookie);
     for (const a of accounts) {
-        if (a.cookie) {
-            if (loginOk && a.fallback) console.log('   ⏭️  ' + a.name + ' 密码登录已成功，跳过 CK 兜底');
-            continue;
-        }
-        if (a.phone) continue;
-        console.log('   ⚠️  ' + a.name + ' 无可用凭据，跳过');
+        if (!a.cookie) console.log('   ⚠️  ' + a.name + ' 凭据解析失败，跳过');
     }
     if (!usable.length) {
         console.log('');
         console.log('  ❌ 没有可用账号');
-        console.log('     密码登录失败原因见上方日志；也可用 oppo_ck 兜底');
+        console.log('     oppo_ck 里的值解析不出 TOKENSID / NEWOPPOSID，检查格式');
         process.exit(1);
     }
 
     section('任务');
-    console.log('   🎯 签到活动   ' + SIGN_ACTIVITY);
+    console.log('   🎯 签到活动   ' + SIGN_ACTIVITY + (SIGN_ACTIVITY_NAME ? '  ' + SIGN_ACTIVITY_NAME : '') +
+        (SIGN_ACTIVITY_ENV ? '  (指定)' : '  (自动发现)'));
     for (const [id, nm] of TASK_ACTIVITIES) console.log('   📋 任务活动   ' + id + '  ' + nm);
+    console.log('                （已下线的会自动跳过，返回 0 个任务就是下线了）');
     for (const [id, nm] of KNOWN_RAFFLES) console.log('   🎰 抽奖活动   ' + id + '  ' + nm);
     console.log('   👥 账号数     ' + usable.length);
 
@@ -1272,8 +1283,8 @@ async function main() {
         console.log('');
         console.log('   💡 有账号凭据失效');
         console.log('');
-        console.log('      密码登录：检查 oppo_account 是否写对，或看上方登录失败原因');
         console.log('      TOKENSID：重新抓包 hd.opposhop.cn → Cookie 里 TOKENSID= → 覆盖 oppo_ck');
+        console.log('      NEWOPPOSID：同上，或跑 OPPO商城取CK.exe（本地工具）短信登录取一个');
         console.log('');
     }
 
