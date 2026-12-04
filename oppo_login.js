@@ -1,57 +1,30 @@
+'use strict';
 /* -------------------------------------------------------------------------
- *  项目名称：OPPO 商城（账号密码登录 / 取 CK 核心）
+ *  项目名称：OPPO 商城（登录核心 / 浏览器驱动）
  *  脚本文件：oppo_login.js
  *  更新说明：
- *    2026-11-02  Mist  仓库整理：统一项目标识、清理隐私信息
+ *    2026-11-02  Mist  仓库首发：原生 Chrome + CDP 驱动，过易盾风控
+ *    2026-12-04  Mist  清僵尸 CDP：进程活着但 WS 不通时先杀再起，修青龙 Page.enable 超时
+ * -------------------------------------------------------------------------
+ *  Author : Mist
+ *  声明   : 仅供个人学习与技术研究，仅用于自己有权操作的账号，风险自负
  * -------------------------------------------------------------------------
  *  new Env('OPPO 商城（登录核心）');   // 辅助模块，不建定时任务
+ * -------------------------------------------------------------------------
+ *
+ *  【为什么必须用真实浏览器】
+ *  UC 账号中心的 /identity/v1/authn/check 要请求头 x-euler-const ——
+ *  那是网易易盾的静默风控 token，由页面 SDK 实时生成，纯 HTTP 合成不出来。
+ *  密码本身是明文 POST，卡人的从来不是加密，而是这道风控。
+ *
+ *  【为什么必须是原生 Chrome + --remote-debugging-port】
+ *  Playwright / Puppeteer 默认带 --enable-automation，navigator.webdriver === true，
+ *  风控直接返回 11208「账号登录环境存在风险」。
+ *  原生 Chrome 加 --disable-blink-features=AutomationControlled 后 webdriver 是 false
+ *  （data property 而非 getter），风控认可。
+ *  —— 不要往页面注入 webdriver 的伪造 getter，会被 SDK 的 getOwnPropertyDescriptor 识破。
  */
-'use strict';
-/**
- * OPPO 商城 账号密码登录器（浏览器驱动）
- * ============================================================================
- * 为什么必须用浏览器：
- *   UC 账号中心的 /identity/v1/authn/check 需要请求头 x-euler-const，
- *   那是网易易盾的静默风控 token，由页面里的 SDK 实时生成，
- *   不跑真实浏览器就无法合成。密码本身是明文 POST 的，
- *   卡人的从来不是加密，而是这道风控。
- *
- * 为什么必须用「原生 Chrome + --remote-debugging-port」：
- *   Playwright / Puppeteer 默认会带 --enable-automation，
- *   此时 navigator.webdriver === true，风控直接返回 11208「账号登录环境存在风险」。
- *   原生 Chrome 用 --disable-blink-features=AutomationControlled 启动后
- *   navigator.webdriver 是 false（而且是 data property，不是 getter），
- *   风控认可，登录通过。
- *   —— 千万不要再往页面里注入 navigator.webdriver 的伪造 getter，
- *      那是画蛇添足，反而会被 SDK 的 getOwnPropertyDescriptor 校验识破。
- *
- * 登录产物：
- *   NEWOPPOSID  —— .opposhop.cn 域，有效期 1 天
- *   单这一个 cookie 就能读写 hd.opposhop.cn/api/cn/oapi/marketing/** 的全部接口
- *   （实测 queryMemberCreditInfo 返回 login:true，signIn 返回 5008 已签到）
- *
- * 二次验证：
- *   同一 IP 短时间内反复登录会触发「手机验证码验证」升级验证。
- *   本模块支持从 OPPO_SMS_CODE 环境变量 / OPPO_SMS_FILE 文件 / stdin 读取验证码。
- *   日常每天登录一次通常不会触发。
- *
- * 用法:
- *   node oppo_login.js                        # 只用缓存 profile 静默刷新
- *   node oppo_login.js <手机号> <密码>         # 需要时做完整密码登录
- *   node oppo_login.js <手机号> <密码> --json
- *
- * 环境变量:
- *   OPPO_PHONE / OPPO_PASSWORD   账号密码（等价于命令行参数）
- *   OPPO_BROWSER_PROFILE         浏览器 profile 目录（持久化，保住设备指纹）
- *   OPPO_CHROME                  Chrome 可执行文件路径
- *   OPPO_HEADLESS                1=无头（默认）0=有头
- *   OPPO_DEBUG_PORT              CDP 端口，默认 9333
- *   OPPO_SMS_CODE                短信验证码
- *   OPPO_SMS_FILE                短信验证码文件（脚本轮询）
- *
- * 输出: stdout 最后一行 NEWOPPOSID=<值>
- * ============================================================================
- */
+
 const http = require('http');
 const net = require('net');
 const fs = require('fs');
@@ -233,8 +206,41 @@ class CDP {
     close() { try { this.ws.close(); } catch (e) { /* ignore */ } }
 }
 
+/**
+ * 清掉「僵尸 CDP」：进程还活着、端口也占着，但 WS 端点已经不通了。
+ * 青龙容器里 detached 起的 Chrome 不会随任务退出，跑失败一次就会留一个，
+ * 下次 launchChrome 看到端口有响应就直接复用 → Page.enable 超时。
+ */
+function killStaleChrome(profileDir) {
+    const { execSync } = require('child_process');
+    try {
+        // 只杀用我们 profile 的那个，别误伤别家的 chrome
+        execSync('pkill -f ' + JSON.stringify(profileDir), { stdio: 'ignore', timeout: 8000 });
+    } catch (e) { /* 没匹配到就算了 */ }
+    // SingletonLock 不清掉，新进程会以为自己已经在跑
+    for (const f of ['SingletonLock', 'SingletonSocket', 'SingletonCookie']) {
+        try { fs.unlinkSync(path.join(profileDir, f)); } catch (e) { /* 不存在 */ }
+    }
+}
+
+/** 端口活着不代表能用：要真的能建立 WS 才算 */
+async function cdpAlive(port) {
+    try {
+        const v = await httpJson(port, '/json/version');
+        if (!v || !v.webSocketDebuggerUrl) return false;
+        // 再探一次列表，确认渲染进程也在
+        await httpJson(port, '/json/list');
+        return true;
+    } catch (e) {
+        return false;
+    }
+}
+
 async function launchChrome(port, profileDir, headless) {
-    try { await httpJson(port, '/json/version'); return null; } catch (e) { /* 没起 */ }
+    if (await cdpAlive(port)) return null;      // 真有活的，直接复用
+    killStaleChrome(profileDir);                 // 半死不活的先清掉
+    await sleep(600);
+
     const exe = findChrome();
     if (!exe) throw new Error('未找到 Chrome，请设置 OPPO_CHROME 指向浏览器可执行文件');
     fs.mkdirSync(profileDir, { recursive: true });
@@ -262,7 +268,7 @@ async function launchChrome(port, profileDir, headless) {
 
     for (let i = 0; i < 80; i++) {
         await sleep(500);
-        try { await httpJson(port, '/json/version'); return child; } catch (e) { /* 等 */ }
+        if (await cdpAlive(port)) return child;
     }
     throw new Error('Chrome 启动超时（端口 ' + port + '）');
 }
