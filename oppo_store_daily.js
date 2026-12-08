@@ -111,7 +111,7 @@
  *      → 所以脚本用 TOKENSID（CK），30 天换一次，换的时候 30 秒的事。
  *      另外实测这条链会被「11208 账号登录环境存在风险」拦死，且是账号级不是 IP 级，
  *      反复重试只会延长锁定期。v1.3 起彻底移除密码登录，只认 oppo_ck。
- *      需要换 CK 就跑 附带脚本/OPPO商城取CK.exe（短信登录 / 手动输码）。
+ *      需要换 CK 就跑 OPPO商城取CK.exe（本地工具，未随仓库发布；短信登录 / 手动输码）。
  *
  *  6.1 三种 CK 写法都认
  *      TOKENSID=TOKEN_eyJhbGci...   App 令牌，约 30 天，优先
@@ -1208,7 +1208,7 @@ async function main() {
         console.log('       oppo_ck = NEWOPPOSID=eyJpdiI6…       ← Web 令牌，约 1 天');
         console.log('       oppo_ck = 整条 Cookie 也行           ← 脚本自己抠');
         console.log('');
-        console.log('     多账号换行分隔。拿不到 CK 用 附带脚本/OPPO商城取CK.exe');
+        console.log('     多账号换行分隔。拿不到 CK 用 OPPO商城取CK.exe（本地工具，未随仓库发布）');
         process.exit(1);
     }
 
@@ -1285,7 +1285,7 @@ async function main() {
         console.log('   💡 有账号凭据失效');
         console.log('');
         console.log('      TOKENSID：重新抓包 hd.opposhop.cn → Cookie 里 TOKENSID= → 覆盖 oppo_ck');
-        console.log('      NEWOPPOSID：同上，或跑 附带脚本/OPPO商城取CK.exe 短信登录取一个');
+        console.log('      NEWOPPOSID：同上，或跑 OPPO商城取CK.exe（本地工具，未随仓库发布）短信登录取一个');
         console.log('');
     }
 
