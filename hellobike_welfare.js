@@ -4,12 +4,28 @@
  *  脚本文件：hellobike_welfare.js
  *  更新说明：
  *    2026-11-15  Mist  仓库首发：签到 + 激励视频阶梯 + 积分与奖励金结算
+ *    2026-12-09  Mist  UA 改为五段可配置（HELLOBIKE_UA_*），默认只留通用 web-view 形态；
+ *                     新增 --preview / --check 开关；抵扣通道观看数可调
  * -------------------------------------------------------------------------
  *  Author : Mist
  *  声明   : 仅供个人学习与技术研究，仅用于自己有权操作的账号，风险自负
  * -------------------------------------------------------------------------
  *  cron "20 9 * * *" hellobike_welfare.js
  *  new Env('哈啰出行（福利中心）');
+ * -------------------------------------------------------------------------
+ *
+ *  【接口与阶梯】
+ *   签到          common.welfare.sign                 连签奖励金 20/40/60/80 积分
+ *   拆红包看视频  common.welfare.new.signInfo         激励视频阶梯 12/10/10/7… 积分
+ *                 adx.ssp.show / adx.ssp.callback    LOAD → SHOWED → COMPLETE 三段回调
+ *   看视频抵扣    common.welfare.queryAlipayLightVideo  可选举措（默认 off）
+ *   结算播报      user.taurus.pointInfo               积分 + 奖励金余额
+ *
+ *  【本地调试】
+ *   node hellobike_welfare.js --dry        只读巡检，不发领奖请求
+ *   node hellobike_welfare.js --rounds 1   覆盖本次看视频档数
+ *   node hellobike_welfare.js --check      只验登录态与到期时间
+ *   node hellobike_welfare.js --preview    只读跑一遍并打印推送原文，不发通知
  */
 "use strict";
 
@@ -33,7 +49,31 @@ const ACT = {
   adCallback: "adx.ssp.callback",               // 广告事件上报（奖励发放依据）
 };
 
-/** 客户端指纹：小程序 web-view 的固定取值，服务端按此识别为合法端 */
+/**
+ * UA 分段拼装 —— 不写死整串，任一段都能用环境变量换：
+ *   HELLOBIKE_UA          整串覆盖（最高优先级，填了就不看下面几段）
+ *   HELLOBIKE_UA_OS       OS 段，默认 "Windows NT 10.0; Win64; x64"
+ *   HELLOBIKE_UA_CHROME   Chrome 内核版本，默认 "144.0.0.0"
+ *   HELLOBIKE_UA_WX       微信版本，默认 "7.0.20.1781(0x6700143B)"
+ *   HELLOBIKE_UA_XWEB     XWEB 内核号，默认 "25819"
+ *   HELLOBIKE_UA_MP       小程序 appid 尾串，默认 hellobike 的 appid
+ * 默认值只保留「Windows 微信小程序 web-view」这个通用形态，不含真机型号与账号标识。
+ */
+const UA_PARTS = {
+  os: process.env.HELLOBIKE_UA_OS || "Windows NT 10.0; Win64; x64",
+  chrome: process.env.HELLOBIKE_UA_CHROME || "144.0.0.0",
+  wx: process.env.HELLOBIKE_UA_WX || "7.0.20.1781(0x6700143B)",
+  xweb: process.env.HELLOBIKE_UA_XWEB || "25819",
+  mp: process.env.HELLOBIKE_UA_MP || "wxb937e3d0b3ca117e",
+};
+
+const buildUA = (parts) =>
+  "Mozilla/5.0 (" + parts.os + ") AppleWebKit/537.36 (KHTML, like Gecko) " +
+  "Chrome/" + parts.chrome + " Safari/537.36 MicroMessenger/" + parts.wx + " NetType/WIFI " +
+  "MiniProgramEnv/Windows WindowsWechat/WMPF WindowsWechat(0x63090a13) " +
+  "UnifiedPCWindowsWechat(0xf2541f38) XWEB/" + parts.xweb + " miniProgram/" + parts.mp;
+
+/** 客户端指纹：小程序 web-view 的取值，服务端按此识别为合法端；UA 走 env */
 const CLIENT = {
   from: "h5",
   systemCode: 64,
@@ -41,17 +81,15 @@ const CLIENT = {
   version: "7.0.30",
   appVer: "7.0.75",
   adAppId: "taro-ad-component",
-  ua:
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) " +
-    "Chrome/144.0.0.0 Safari/537.36 MicroMessenger/7.0.20.1781(0x6700143B) NetType/WIFI " +
-    "MiniProgramEnv/Windows WindowsWechat/WMPF WindowsWechat(0x63090a13) " +
-    "UnifiedPCWindowsWechat(0xf2541f38) XWEB/25819 miniProgram/wxb937e3d0b3ca117e",
-  /** 定位：服务端未校验，仅作指纹的一部分，可用环境变量覆盖 */
-  lon: Number(process.env.HELLOBIKE_LON || 116.397428),
-  lat: Number(process.env.HELLOBIKE_LAT || 39.90923),
+  /** 生效 UA 每次现取：整串 env 优先，否则按分段拼装 */
+  get ua() {
+    return process.env.HELLOBIKE_UA || buildUA(UA_PARTS);
+  },
+  /** 定位：服务端未做校验，仅作指纹一部分；默认中性值，建议用 env 覆盖成自己的常驻地 */
+  lon: Number(process.env.HELLOBIKE_LON) || 116.397428,
+  lat: Number(process.env.HELLOBIKE_LAT) || 39.90923,
 };
 
-// 城市 / 行政区码：任务按城市下发，改成自己的城市即可（环境变量优先）
 const DEFAULT_CITY = process.env.HELLOBIKE_CITY || "0733";
 const DEFAULT_ADCODE = process.env.HELLOBIKE_ADCODE || "430211";
 
@@ -152,25 +190,30 @@ const toYuan = (points) => (Number(points || 0) / 1000).toFixed(2);
 
 /* ---------------------------- HTTP ---------------------------- */
 
+/** 组装最终请求头：UA 每次现取，保证运行中改 env（自检）也生效 */
+function buildHeaders(title, payload, extra) {
+  return Object.assign(
+    {
+      accept: "application/json, text/plain, */*",
+      "content-type": "application/json",
+      origin: ORIGIN,
+      referer: ORIGIN + "/",
+      "accept-language": "zh-CN,zh;q=0.9",
+      "user-agent": CLIENT.ua,
+      requestid: makeRequestId(),
+      "content-length": payload.length,
+    },
+    extra || {}
+  );
+}
+
 function request(action, body, headers) {
   const payload = Buffer.from(JSON.stringify(body), "utf8");
   const opts = {
     host: HOST,
     path: API_PATH + "?" + action,
     method: "POST",
-    headers: Object.assign(
-      {
-        accept: "application/json, text/plain, */*",
-        "content-type": "application/json",
-        origin: ORIGIN,
-        referer: ORIGIN + "/",
-        "accept-language": "zh-CN,zh;q=0.9",
-        "user-agent": CLIENT.ua,
-        requestid: makeRequestId(),
-        "content-length": payload.length,
-      },
-      headers || {}
-    ),
+    headers: buildHeaders(action, payload, headers),
   };
 
   const attempt = (left) =>
@@ -216,7 +259,11 @@ class Hellobike {
 
   /** 身份只认 header.token + body.token；requestid / sid / xweb_xhr 为装饰头 */
   post(action, body, headers) {
-    return requestImpl(action, body, Object.assign({ token: this.token, xweb_xhr: "1" }, headers || {}));
+    const extra = Object.assign({ token: this.token, xweb_xhr: "1" }, headers || {});
+    if (requestImpl === request) return request(action, body, extra);
+    // 自检注入的传输层：把「合并后的完整请求头」一并给过去，断言才有意义
+    const payload = Buffer.from(JSON.stringify(body), "utf8");
+    return requestImpl(action, body, buildHeaders(action, payload, extra), buildHeaders(action, payload, extra));
   }
 
   base(action, extra) {
@@ -818,6 +865,11 @@ module.exports = {
   pushLine: pushLine,
   toYuan: toYuan,
   bar: bar,
+  buildUA: buildUA,
+  UA_PARTS: UA_PARTS,
+  CLIENT: CLIENT,
+  CLIENT_UA: CLIENT.ua,
+  buildHeaders: buildHeaders,
   videoCap: videoCap,
   expireText: expireText,
   makeRequestId: makeRequestId,
