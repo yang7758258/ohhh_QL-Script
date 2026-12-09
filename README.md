@@ -10,18 +10,32 @@
 [![Forks](https://img.shields.io/github/forks/yang7758258/ohhh_QL-Script?style=flat-square&logo=github&label=Forks)](https://github.com/yang7758258/ohhh_QL-Script/fork)
 [![最近提交](https://img.shields.io/github/last-commit/yang7758258/ohhh_QL-Script?style=flat-square&label=最近提交)](https://github.com/yang7758258/ohhh_QL-Script/commits/main)
 [![仓库大小](https://img.shields.io/github/repo-size/yang7758258/ohhh_QL-Script?style=flat-square&label=仓库大小)](https://github.com/yang7758258/ohhh_QL-Script)
-[![收录](https://img.shields.io/badge/收录-39%20项-2ea44f?style=flat-square)](#全部脚本)
+[![收录](https://img.shields.io/badge/收录-62%20项-2ea44f?style=flat-square)](#四全部脚本)
 [![运行环境](https://img.shields.io/badge/运行环境-青龙面板-2496ED?style=flat-square)](https://github.com/whyour/qinglong)
 
-[**快速开始**](#一快速开始青龙面板) · [**环境变量速查**](#二环境变量速查) · [**更新说明**](#三更新说明) · [**常见问题**](#四常见问题) · [**全部脚本**](#全部脚本) · [**问题反馈**](https://github.com/yang7758258/ohhh_QL-Script/issues)
+[**目录**](#目录) · [**快速开始**](#五快速开始青龙面板) · [**环境变量速查**](#六环境变量速查) · [**更新说明**](#七更新说明) · [**常见问题**](#八常见问题) · [**全部脚本**](#四全部脚本) · [**问题反馈**](https://github.com/yang7758258/ohhh_QL-Script/issues)
 
 </div>
 
 > 脚本仅供个人学习与技术研究，仅用于自己有权操作的账号。所有凭据只在你自己的青龙里，仓库不收集任何账号信息。
 
+### 目录
+
+| 章节 | 内容 |
+| :--- | :--- |
+| [一、按需求找脚本](#一按需求找脚本) | 按品类找：运营商 / 电商 / 食品 / 家电 / 会员 / 短视频 |
+| [二、能做什么](#二能做什么) | 能力总览（签到、抽奖、多账号、风控、推送） |
+| [三、三步跑起来](#三三步跑起来) | 拉库 → 填变量 → 建任务 的流程图 |
+| [四、全部脚本](#四全部脚本) | 62 项完整清单（脚本 / 文档 / 工具） |
+| [五、快速开始](#五快速开始青龙面板) | 青龙面板拉库命令与常见坑 |
+| [六、环境变量速查](#六环境变量速查) | 20 个项目的变量全表（折叠） |
+| [七、更新说明](#七更新说明) | 按日期倒序的变更日志 |
+| [八、常见问题](#八常见问题) | 拉库 / 推送 / 失效排查 |
+| [九、声明](#九声明) | 免责与联系方式 |
+
 ---
 
-## 按需求找脚本
+## 一、按需求找脚本
 
 | 分类 | 项目 | 每天能拿到什么 |
 | :--- | :--- | :--- |
@@ -37,7 +51,7 @@
 
 > 点项目名直接下载脚本本体；带「说明」的直接跳完整文档（环境变量全表、取凭据方式、常见问题）。
 
-## 能做什么
+## 二、能做什么
 
 <table>
   <tr>
@@ -58,7 +72,7 @@
   </tr>
 </table>
 
-## 三步跑起来
+## 三、三步跑起来
 
 ```mermaid
 flowchart LR
@@ -74,7 +88,7 @@ flowchart LR
 
 ---
 
-## 全部脚本
+## 四、全部脚本
 
 > 维护：[Mist](https://github.com/yang7758258) · 按 Ctrl+F 搜项目名或环境变量名
 
@@ -145,7 +159,7 @@ flowchart LR
 
 ---
 
-## 一、快速开始（青龙面板）
+## 五、快速开始（青龙面板）
 
 ```bash
 # 1. 拉库（白名单只留 js/py；黑名单只排掉 QX 诊断探针）
@@ -161,7 +175,7 @@ pip3 install requests pycryptodome
 > 所以黑名单里**不能排除这两个**（写成 `^diag` 只排掉诊断探针即可）。
 >
 > **脚本名能正常显示**：仓库里每个 `.js` / `.py` 文件头部都带 `new Env('任务名')`，
-> 青龙拉库后会直接显示中文任务名而不是文件名。`cron` 带引号的 33 个脚本会**自动建好定时任务**，
+> 青龙拉库后会直接显示中文任务名而不是文件名。`cron` 带引号的 34 个脚本会**自动建好定时任务**，
 > 其余是辅助模块（指纹、锁、面板、推送），只显示名字、不建任务，避免把工具当签到跑。
 
 > ⚠️ 拉库后如果任务名仍是文件名或显示为 `undefined`，是青龙缓存了旧版本：
@@ -169,7 +183,7 @@ pip3 install requests pycryptodome
 
 ---
 
-## 二、环境变量速查
+## 六、环境变量速查
 
 > 共 14 个条目，**点开对应项目**看完整变量表与示例。每一项后面是该脚本的必需变量名。
 
@@ -703,20 +717,20 @@ export sf_tasks="off"                          # 跳过任务只签到
 
 </details>
 
-## 三、更新说明
+## 七、更新说明
 
 | 日期 | 内容 |
 |:---|:---|
 | **2026-12-09**（二） | 🔧 **修复 `oppo_store_daily.js` 启动即崩**：`ENV_SIGN_ACT is not defined` —— 上一次改头部时丢掉一个注释闭合符 `*/`，块注释从第 1 行一路吞到第 220 行，`ENV_SIGN_ACT` / `ENV_CREDITS_ADD` 等 11 个常量全被当成注释内容<br>🧪 验证方式改进：这类问题 `node --check` 查不出来（注释吞代码时语法依然合法），改为**下载仓库文件实跑**，退出码 0 才算过<br>🧹 顺手清掉 3 处日志里的 `附带脚本/` 本地路径前缀；本地源文件与仓库同步（补 `new Env` / `cron`） |
 | **2026-12-09**（三） | 🚲 **哈啰出行更新**：`hellobike_welfare.js` **UA 改为五段可配置**（`HELLOBIKE_UA_OS` / `_CHROME` / `_WX` / `_XWEB` / `_MP`），默认只留「Windows 微信小程序 web-view」通用形态，整串 `HELLOBIKE_UA` 仍可一键覆盖<br>🔍 新增 `--preview`（打印推送原文不发通知）与 `--check`（只验登录态与票据到期，失效返回 1）<br>🎬 抵扣通道观看数可调：`HELLOBIKE_ALIPAY_ROUNDS`（默认 10，该通道单周期上限 500）<br>📍 坐标默认改中性 `116.397428` / `39.90923`（原为抓包地），建议改成自己常驻地<br>📄 [README-哈啰签到.md](README-哈啰签到.md) 首次发布（环境变量全表 / UA 分段 / 边界说明）<br>🔒 隐私审查：移除真机 UA 示例、token 前缀打码、坐标中性化 |
-| **2026-12-02**（三） | 🚫 **新增彩云天气去广告（Quantumult X 规则）**：`caiyun_ad.js` + `caiyun.qx.rewrite.conf` + `caiyun.qx.adreject.list` + `caiyun.qx.boxjs.json`（iOS 7.63.5 全量抓包 1061 条 / 53 域名；开屏 010/011、信息流原生 020/021/022/030/031/032、插屏 041/042、元启之光聚合 SDK 四接口、双域 SSP 竞价、首页弹窗含 `ad_on_close` 二次曝光、`AD20~AD32` 卡片位重排、`guide_svip` 推广卡，一律「返回结构合法空响应」而非断连，不进失败重试分支）<br>📄 [README-彩云天气去广告.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E5%BD%A9%E4%BA%91%E5%A4%A9%E6%B0%94%E5%8E%BB%E5%B9%BF%E5%91%8A.md) · [逆向报告](https://github.com/yang7758258/ohhh_QL-Script/blob/main/REPORT-%E5%BD%A9%E4%BA%91%E5%A4%A9%E6%B0%94%E9%80%86%E5%90%91.md)<br>🔒 隐私审查：规则与报告不含 device_id / user_id / idfv / 业务 token，抓包内标识符全部脱敏 |
-| **2026-12-04**（二） | 🛍 **OPPO 商城 v1.3**：`oppo_store_daily.js` **移除密码登录**（`oppo_account` 那套变量全部作废）—— 11208 风控是账号级不是 IP 级，重试只会延长锁定；签到活动 ID 改为页面 `activityInfo` 自动发现 + 周期守卫；`launchChrome` 清僵尸 CDP 修青龙 `Page.enable` 超时<br>⚡ 跑一次 **2 秒**（原来启动浏览器 109 秒）<br>📄 [README-OPPO商城签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-OPPO%E5%95%86%E5%9F%8E%E7%AD%BE%E5%88%B0.md) 首次发布<br>🔒 隐私审查：无手机号 / 真实令牌 / 青龙凭据 / 本机路径 |
 | **2026-12-04** | 💡 **新增欧普照明**：`opple_daily.py`（每日签到 10 分 + 案例分享 20 分、会员资产与等级、京东E卡兑换进度带「还差多少分 / 预计几天」，推送按微信读书单行 Bullet 排版）<br>📄 [README-欧普照明签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E6%AC%A7%E6%99%AE%E7%85%A7%E6%98%8E%E7%AD%BE%E5%88%B0.md) 含 Token 获取、商城 47 件快照与常见问题<br>🔒 隐私审查：移除真实 JWT 前缀、掩码手机号、青龙地址与抓包文件路径 |
+| **2026-12-04**（二） | 🛍 **OPPO 商城 v1.3**：`oppo_store_daily.js` **移除密码登录**（`oppo_account` 那套变量全部作废）—— 11208 风控是账号级不是 IP 级，重试只会延长锁定；签到活动 ID 改为页面 `activityInfo` 自动发现 + 周期守卫；`launchChrome` 清僵尸 CDP 修青龙 `Page.enable` 超时<br>⚡ 跑一次 **2 秒**（原来启动浏览器 109 秒）<br>📄 [README-OPPO商城签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-OPPO%E5%95%86%E5%9F%8E%E7%AD%BE%E5%88%B0.md) 首次发布<br>🔒 隐私审查：无手机号 / 真实令牌 / 青龙凭据 / 本机路径 |
 | **2026-12-03** | 🔧 **修复青龙拉库识别不了脚本名**：50 个脚本的头部统一补 `new Env('任务名')`，青龙现在直接显示中文任务名而不是文件名<br>⏰ 33 个可运行脚本补 `cron "..."`（带引号），拉库即自动建定时任务；17 个辅助模块只给名字不建任务<br>🐛 修 `hqcsh.js` / `htmwg.js` / `zippo.js` 的 cron 缺引号（原本写 `cron 0 6,18 * * *`，青龙认不出来）<br>📄 快速开始补拉库命令与排错说明 |
-| **2026-12-02**（二） | 🏨 **新增绿地尊享会**：`lvdi_zunxiang_signin.js`（H5 免签通道 + 账号密码登录 + CK 自动续期 + AJ-Captcha 滑块自解，连签 1~6 天 +5 分、第 7 天 +15 分，奖励自动领取）<br>📄 [README-绿地尊享签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E7%BB%BF%E5%9C%B0%E5%B0%8A%E4%BA%AB%E7%AD%BE%E5%88%B0.md) 含「为什么只走 H5 域名」、滑块算法还原与实测记录<br>🔒 隐私审查：移除青龙地址与密码、真实手机号、memberId、openid 与 memberToken |
 | **2026-12-02** | 🛒 **淘宝闪购 v1.1**：`shangou_daily.js` 握手接口改用业务接口 `mtop.alsc.user.session.ele.check` 拿**用户级** `_m_h5_tk` —— 原先走匿名接口 `mtop.common.gettimestamp` 只给游客令牌，拿它调签到/领奖会叠风控分，机房 IP 直接 `USER_RISK`<br>🔧 请求头构造收敛到 `headers()` 方法，`x-umt` / `x-utdid` / `x-ele-ua` 统一带上<br>📄 说明补 `USER_RISK` 排错项与文件清单<br>🔒 隐私审查：默认坐标改中性值，无手机号 / Cookie / 本机路径 |
-| **2026-12-01**（二） | 🛒 **新增淘宝闪购**：`shangou_daily.js`（饿了么 H5 mtop 网关，闪购抽免单 1-1-2-3-5 连签累进 + 幸运星签到与任务集合 3112，纯 HTTP 零依赖）<br>🎵 **新增酷狗概念版**：`kugou_concept_daily.js` + `kugou_withdraw.js`（签到 + 全任务刷金币 + 余额提现整点抢库存，签名 `md5(SALT+params+body+SALT)` 用 57 条真实请求验证）<br>📄 四份说明一并发布（含环境变量全表、扫码取 CK 工具说明）<br>🔒 隐私审查：移除青龙地址、真实 userid/token/mid/dfid、抓包路径与作者账号 ID |
+| **2026-12-02**（二） | 🏨 **新增绿地尊享会**：`lvdi_zunxiang_signin.js`（H5 免签通道 + 账号密码登录 + CK 自动续期 + AJ-Captcha 滑块自解，连签 1~6 天 +5 分、第 7 天 +15 分，奖励自动领取）<br>📄 [README-绿地尊享签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E7%BB%BF%E5%9C%B0%E5%B0%8A%E4%BA%AB%E7%AD%BE%E5%88%B0.md) 含「为什么只走 H5 域名」、滑块算法还原与实测记录<br>🔒 隐私审查：移除青龙地址与密码、真实手机号、memberId、openid 与 memberToken |
+| **2026-12-02**（三） | 🚫 **新增彩云天气去广告（Quantumult X 规则）**：`caiyun_ad.js` + `caiyun.qx.rewrite.conf` + `caiyun.qx.adreject.list` + `caiyun.qx.boxjs.json`（iOS 7.63.5 全量抓包 1061 条 / 53 域名；开屏 010/011、信息流原生 020/021/022/030/031/032、插屏 041/042、元启之光聚合 SDK 四接口、双域 SSP 竞价、首页弹窗含 `ad_on_close` 二次曝光、`AD20~AD32` 卡片位重排、`guide_svip` 推广卡，一律「返回结构合法空响应」而非断连，不进失败重试分支）<br>📄 [README-彩云天气去广告.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E5%BD%A9%E4%BA%91%E5%A4%A9%E6%B0%94%E5%8E%BB%E5%B9%BF%E5%91%8A.md) · [逆向报告](https://github.com/yang7758258/ohhh_QL-Script/blob/main/REPORT-%E5%BD%A9%E4%BA%91%E5%A4%A9%E6%B0%94%E9%80%86%E5%90%91.md)<br>🔒 隐私审查：规则与报告不含 device_id / user_id / idfv / 业务 token，抓包内标识符全部脱敏 |
 | **2026-12-01** | 🏬 **龙湖天街 v1.1**：`longhu_signin.js` 风控滑块改为**自动求解** —— 遇 `8040012` / `8040016` 自动调 `lhbili/` 解一次并重签，拿到 `X-LF-DXRisk-Captcha-Token` 立即重发，不用再去 App 手动拖<br>🧩 新增 `lhbili/` 滑块求解模块（第三方 MIT 原样引入，OpenCV 缺口识别 + 贝塞尔轨迹 + AC 编码）<br>☁️ **雨云 v2.0**：`rainyun_signin.js` 适配站点改版 —— 腾讯 TCaptcha 下线，换自建 Cap.js（4×hashwx + 指纹采集），改为浏览器主链路，不再需要 `rainyun_cap.py` 与 Python<br>📄 两份说明同步更新，文件清单改为仓库视角<br>🔒 隐私审查：移除本机 python 路径、真实手机号与账号 ID |
+| **2026-12-01**（二） | 🛒 **新增淘宝闪购**：`shangou_daily.js`（饿了么 H5 mtop 网关，闪购抽免单 1-1-2-3-5 连签累进 + 幸运星签到与任务集合 3112，纯 HTTP 零依赖）<br>🎵 **新增酷狗概念版**：`kugou_concept_daily.js` + `kugou_withdraw.js`（签到 + 全任务刷金币 + 余额提现整点抢库存，签名 `md5(SALT+params+body+SALT)` 用 57 条真实请求验证）<br>📄 四份说明一并发布（含环境变量全表、扫码取 CK 工具说明）<br>🔒 隐私审查：移除青龙地址、真实 userid/token/mid/dfid、抓包路径与作者账号 ID |
 | **2026-11-22** | 🍔 **新增麦门认证机**：`maimen_signin.js`（麦当劳官方 MCP 三环闭环 —— 领券 `available-coupons` → `auto-bind-coupons` → 卡包回读对账、抽奖 `query-lottery-info` → `draw-lottery` 读过门槛才抽、活动钩子 `campaign-calendar` 含餐段判定；临期券预警 + 积分余额，纯 HTTP 无第三方依赖）<br>📄 [README-麦门认证机签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E9%BA%A6%E9%97%A8%E8%AE%A4%E8%AF%81%E6%9C%BA%E7%AD%BE%E5%88%B0.md) 含推送排版规则与限频说明<br>🔒 隐私审查：仓库文件不含 MCP Token、青龙地址、手机号与本机路径 |
 | **2026-11-22** | 📱 **新增快手极速版四件套**：`ks_nebula_daily.js`（签到 + 开宝箱 + 任务卡领奖 + 51 任务上报，纯 HTTP 零依赖）、`ks_duck_signin.js`（招财鸭签到 / 喂食 / 领奖 / 饲料仓 / 饲料雨，Playwright 跑真实页面）、`ks_catch_duck.js`（抓鸭子 init → report 自动上报）、`ks_ios_watch.js`（看视频，网关驱动 App 真实播放）<br>📄 [README-快手极速版.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E5%BF%AB%E6%89%8B%E6%9E%81%E9%80%9F%E7%89%88.md) 含 kpn 坑、返回码对照与能力边界（诚实版）<br>🔒 隐私审查：移除作者内网 IP 与设备地址，四份脚本无手机号 / Cookie / 青龙凭据 |
 | **2026-11-15** | 🚲 **新增哈啰出行**：`hellobike_welfare.js`（福利中心签到 + 连签奖励金 20/40/60/80 积分、激励视频阶梯 12/10/10/7、看视频抵扣、积分与奖励金结算播报）<br>🔒 隐私审查：抓包定位改为环境变量可覆盖 + 中性默认，移除地市名 |
@@ -735,7 +749,7 @@ export sf_tasks="off"                          # 跳过任务只签到
 
 ---
 
-## 四、常见问题
+## 八、常见问题
 
 **Q：提示「未登录 / 0001」？**  
 Token 过期。重新抓包更新环境变量；联通 `unicom_signin.js` 配了密码会自动续期。
@@ -758,7 +772,7 @@ Token 过期。重新抓包更新环境变量；联通 `unicom_signin.js` 配了
 
 ---
 
-## 声明
+## 九、声明
 
 - 这里的脚本只是自己学习的一个实践。
 - 仅用于测试和学习研究，禁止用于商业用途，不能保证其合法性、准确性、完整性和有效性，请根据情况自行判断。
