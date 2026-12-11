@@ -113,7 +113,7 @@ flowchart LR
 | 17 | 龙湖天街（取 Token 工具） | [龙湖取Token.exe](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/%E9%BE%99%E6%B9%96%E5%8F%96Token.exe) | — | 手动运行 | ✅ |
 | 18 | 龙湖天街（项目说明） | [README-龙湖天街签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E9%BE%99%E6%B9%96%E5%A4%A9%E8%A1%97%E7%AD%BE%E5%88%B0.md) | — | 文档 | ✅ |
 | 19 | 雨云（签到） | [rainyun_signin.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/rainyun_signin.js) | `rainyun_account` | `10 0 * * *` | ✅ |
-| 20 | 雨云（人机验证说明） | [见说明](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E9%9B%A8%E4%BA%91%E7%AD%BE%E5%88%B0.md) | — | 内置于浏览器流程 | ✅ |
+| 20 | 雨云（旧版 Cap.js 求解） | [rainyun_cap.py](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/rainyun_cap.py) | — | 已不参与主链路，留作参考 | ✅ |
 | 21 | 雨云（项目说明） | [README-雨云签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E9%9B%A8%E4%BA%91%E7%AD%BE%E5%88%B0.md) | — | 文档 | ✅ |
 | 22 | 活力伊利（签到 + 抽奖） | [yili_daily.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/yili_daily.js) | `yili_ck` | `20 11 * * *` | ✅ |
 | 23 | 活力伊利（项目说明） | [README-伊利签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E4%BC%8A%E5%88%A9%E7%AD%BE%E5%88%B0.md) | — | 文档 | ✅ |
@@ -368,7 +368,10 @@ export rainyun_account="手机号#密码"      # 多账号用 & 或换行
 export rainyun_push="1"                  # 填任意值即开启推送
 export rainyun_reward="500"              # 500 选积分（默认）/ ticket 选抽奖券
 export rainyun_debug="1"                 # 1 详细日志 / force 已签到也走一遍流程
-export YZ_CHROME=""                      # 浏览器路径，青龙已内置
+export rainyun_headful="1"               # 1 有头 Chromium / 0 无头（默认自动）
+export rainyun_stealth=""                # 填 1 才注入指纹补丁，一般不要开
+export rainyun_min_free_mb="420"         # 内存不足就跳过浏览器
+export YZ_CHROME=""                      # 青龙预设 headless-shell，脚本只作兜底
 ```
 
 | 变量 | 必需 | 说明 |
@@ -377,10 +380,18 @@ export YZ_CHROME=""                      # 浏览器路径，青龙已内置
 | `rainyun_push` | ⬜ | 填任意值开启推送（走 `sendNotify.js`） |
 | `rainyun_reward` | ⬜ | `500`（默认，选积分）/ `ticket`（选抽奖券） |
 | `rainyun_debug` | ⬜ | `1` 详细日志 / `force` 已签到也走一遍 |
-| `YZ_CHROME` | ⬜ | 浏览器路径，青龙已内置 |
+| `rainyun_headful` | ⬜ | `1` 有头 / `0` 无头；默认自动（有 Xvfb 且完整内核时用有头） |
+| `rainyun_stealth` | ⬜ | 填 `1` 才注入指纹补丁（**默认关**，补丁痕迹会被检测） |
+| `rainyun_min_free_mb` | ⬜ | 内存低于该值跳过浏览器（默认 420，保护青龙不 OOM） |
+| `rainyun_ua` | ⬜ | **一般不要动**：UA 与平台不符（Windows UA 跑 Linux）会被判自动化 |
+| `YZ_CHROME` | ⬜ | 青龙预设指向 headless-shell，脚本对它只作兜底 |
 
 > **v2.0 改版**：站点已下线腾讯 TCaptcha，换成自建 Cap.js（4×hashwx 工作量证明 + 浏览器指纹采集），
 > 因此改为**浏览器主链路** —— 登录、签到、人机验证全在同一浏览器上下文完成，不再需要 `rainyun_cap.py` 和 Python。
+>
+> **v2.1（2026-12-11）修了一个反直觉的坑**：Cap.js 的 instrumentation 会核对「页面与 Web Worker 对设备的说法是否一致」，
+> UA 写 Windows 而容器实际是 Linux —— 这一条直接判 `automated_browser_detected`。
+> 修法是**不覆盖 UA** + 有头 Chromium（Xvfb）+ **关掉** `rainyun_stealth`。指纹补丁打得越多越容易被抓。
 >
 > 两个文件（`rainyun_signin.js` + `sendNotify.js`）必须平铺在同一目录。
 > 命令要带 `task` 前缀（`task rainyun_signin.js`），否则 NODE_PATH 不带依赖缓存，require 会失败。
@@ -721,6 +732,7 @@ export sf_tasks="off"                          # 跳过任务只签到
 
 | 日期 | 内容 |
 |:---|:---|
+| **2026-12-11** | ☁️ **雨云 v2.1**：`rainyun_signin.js` 定位到 Cap.js 判自动化的真因 —— instrumentation 会核对「页面与 Web Worker 对设备的说法是否一致」，**UA 写 Windows 而容器实际是 Linux**，这一条直接暴露<br>🔧 修法反直觉：**不覆盖 UA** + 有头 Chromium（Xvfb）+ **关掉**指纹补丁（补丁越多越容易被抓）<br>🧠 新增 `rainyun_headful` / `rainyun_min_free_mb` / `rainyun_stealth` / `rainyun_chrome` / `rainyun_ua` 五个变量，含内存守卫（<420MB 跳过浏览器）<br>✅ 2026-12-11 14:19 实测 `redeem 200` → 签到成功 +500 分<br>📄 README 补「资源占用实测」（青龙 2 核 1.7G：跑完 462MB 完全回收）<br>🔒 隐私审查：掩码手机号统一占位、移除青龙账号 ID 与本机路径 |
 | **2026-12-09**（二） | 🔧 **修复 `oppo_store_daily.js` 启动即崩**：`ENV_SIGN_ACT is not defined` —— 上一次改头部时丢掉一个注释闭合符 `*/`，块注释从第 1 行一路吞到第 220 行，`ENV_SIGN_ACT` / `ENV_CREDITS_ADD` 等 11 个常量全被当成注释内容<br>🧪 验证方式改进：这类问题 `node --check` 查不出来（注释吞代码时语法依然合法），改为**下载仓库文件实跑**，退出码 0 才算过<br>🧹 顺手清掉 3 处日志里的 `附带脚本/` 本地路径前缀；本地源文件与仓库同步（补 `new Env` / `cron`） |
 | **2026-12-09**（三） | 🚲 **哈啰出行更新**：`hellobike_welfare.js` **UA 改为五段可配置**（`HELLOBIKE_UA_OS` / `_CHROME` / `_WX` / `_XWEB` / `_MP`），默认只留「Windows 微信小程序 web-view」通用形态，整串 `HELLOBIKE_UA` 仍可一键覆盖<br>🔍 新增 `--preview`（打印推送原文不发通知）与 `--check`（只验登录态与票据到期，失效返回 1）<br>🎬 抵扣通道观看数可调：`HELLOBIKE_ALIPAY_ROUNDS`（默认 10，该通道单周期上限 500）<br>📍 坐标默认改中性 `116.397428` / `39.90923`（原为抓包地），建议改成自己常驻地<br>📄 [README-哈啰签到.md](README-哈啰签到.md) 首次发布（环境变量全表 / UA 分段 / 边界说明）<br>🔒 隐私审查：移除真机 UA 示例、token 前缀打码、坐标中性化 |
 | **2026-12-04** | 💡 **新增欧普照明**：`opple_daily.py`（每日签到 10 分 + 案例分享 20 分、会员资产与等级、京东E卡兑换进度带「还差多少分 / 预计几天」，推送按微信读书单行 Bullet 排版）<br>📄 [README-欧普照明签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E6%AC%A7%E6%99%AE%E7%85%A7%E6%98%8E%E7%AD%BE%E5%88%B0.md) 含 Token 获取、商城 47 件快照与常见问题<br>🔒 隐私审查：移除真实 JWT 前缀、掩码手机号、青龙地址与抓包文件路径 |
