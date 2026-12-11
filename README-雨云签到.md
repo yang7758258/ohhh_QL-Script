@@ -4,9 +4,9 @@
   项目名称：雨云（每日签到 · 积分任务）
   脚本文件：README-雨云签到.md
   更新说明：
-    2026-11-09  Mist  仓库首发：腾讯 TCaptcha 点选识别方案
-    2026-12-01  Mist  v2.0 站点改用自建 Cap.js，说明同步改为浏览器主链路
+    2026-12-11  Mist  v2.1 补 robo 判定真因（UA 与平台不符）与有头 Chromium 方案
  ------------------------------------------------------------------------- -->
+
 
 > 站点：<https://app.rainyun.com> · 任务：积分任务「每日签到」
 > 奖励：**二选一** —— 500 积分 / 抽奖券 ×1（每天只能选一个）
@@ -42,7 +42,12 @@
 | `rainyun_push` | ⬜ | 填任意值（如 `1`）即开启推送，走 `sendNotify.js`（读 `QYWX_AM` 等） |
 | `rainyun_reward` | ⬜ | `500`（默认，选 500 积分）/ `ticket`（选抽奖券） |
 | `rainyun_debug` | ⬜ | `1` 打印识别/导航细节；`force` 已签到也强行走一遍 UI 流程（排错用） |
-| `YZ_CHROME` | ⬜ | 浏览器路径，青龙已内置，通常不用配 |
+| `rainyun_headful` | ⬜ | `1` 强制有头 / `0` 强制无头；默认自动（有 Xvfb 且是完整内核时用有头） |
+| `rainyun_min_free_mb` | ⬜ | 可用内存低于该值就跳过浏览器（默认 `420`，保护青龙不 OOM） |
+| `rainyun_stealth` | ⬜ | 填 `1` 才注入指纹补丁（**默认关，一般不要开**，补丁痕迹会被检测） |
+| `rainyun_chrome` / `RY_CHROME` | ⬜ | 指定浏览器路径；不填则优先完整 Chromium（跳过 headless-shell） |
+| `rainyun_ua` | ⬜ | 仅在你确知需要时才覆盖；**覆盖成与平台不符的值（如 Windows UA 跑在 Linux）会被判自动化** |
+| `YZ_CHROME` | ⬜ | 青龙预设指向 headless-shell，脚本对它只作兜底，通常不用动 |
 
 > ⚠️ 青龙环境变量 API/表单要求 `value` 为**数组**（单值填一行即可）。
 
@@ -101,7 +106,7 @@ node rainyun_signin.js
 [09:26:49]    🌈  雨云 · 每日签到（Cap.js 版） v2.0
 [09:26:50] ℹ️  浏览器就绪：chrome-headless-shell
 [09:26:52] ✅ 登录成功 185****0000
-[09:26:52] ℹ️  用户 88888888 · ID 100000 · 积分 10500
+[09:26:52] ℹ️  用户 188****8888 · ID 000000 · 积分 10500
 [09:26:53] ✅ 今日已签到（Status=2），跳过
 [09:26:53] 📊 成功 0 · 已签 1 · 失败 0
 [09:26:53] 📮 推送完成
@@ -135,21 +140,58 @@ node rainyun_signin.js
 
 ## 七、文件清单
 
-**仓库里（平铺在根目录）：**
-
 ~~~text
-rainyun_signin.js     主入口（登录 / 任务 / 签到 UI / Cap.js 流程 / 推送）
-sendNotify.js         推送模块副本
-README-雨云签到.md     本文档
+仓库里（平铺在根目录）：
+  rainyun_signin.js     主入口（登录 / 任务 / 签到 UI / Cap.js 流程 / 推送）
+  sendNotify.js         推送模块（青龙自带同名文件时可跳过）
+  rainyun_cap.py        旧版 Cap.js 本地求解（已不参与主链路，留作参考）
+  README-雨云签到.md     本文
+
+本地开发工具（未随仓库发布）：
+  _ry_probe_1201.js     站点 SDK 加载探针（验证 TCaptcha 是否已下线）
+  _ry_card.js           签到卡片结构探针
+  _ry_capflow.js        Cap.js 全链路抓包（challenge → redeem）
+  _ry_diag4.js          登录态 / 页面状态诊断
+  _ry_fp.js / _ry_res.js / _ry_trace.js / _ry_difficulty.js / _ry_capdiag*.js  指纹与难度诊断
+  _cap_src/             Cap.js 逆向素材（3183.js、两个 wasm、instrumentation 样本）
+  REPORT-雨云逆向.md     逆向报告
 ~~~
 
-**本地开发工具（未随仓库发布）：**
+算法与协议细节见 **`REPORT-雨云逆向.md`**。
 
-~~~text
-_ry_probe_1201.js     站点 SDK 加载探针（验证 TCaptcha 是否已下线）
-_ry_card.js           签到卡片结构探针
-_ry_capflow.js        Cap.js 全链路抓包（challenge → redeem）
-_ry_diag4.js          登录态 / 页面状态诊断
-_cap_src/             Cap.js 逆向素材（3183.js、两个 wasm、instrumentation 样本）
-REPORT-雨云逆向.md     算法与协议细节
-~~~
+
+---
+
+## 八、2026-12-11 的风控升级（已解决 ✅）
+
+雨云在这天收紧了 Cap.js 的 `instrumentation` 评分，容器里的无头浏览器会被判
+`automated_browser_detected`。**根因与修法**：
+
+| 项 | 结论 |
+| --- | --- |
+| 真正触发点 | **UA 写 Windows、浏览器实际是 Linux** —— Cap.js 会核对「页面 / Web Worker 对设备的说法是否一致」，这一条直接暴露 |
+| 修法 | 不再覆盖 UA（用浏览器真实 UA）+ **有头 Chromium（Xvfb 虚拟屏）** + `--disable-blink-features=AutomationControlled` |
+| 实测 | 有头 Chromium：Cap 官方诊断页 ✅ 通过；headless-shell：❌ 被判自动化 |
+| 结果 | 2026-12-11 14:19 实测 `redeem 200` → `签到成功 +500 分` |
+
+> 别再给无头浏览器打"指纹补丁"：官方文档明确会检测 stealth 补丁痕迹
+> 与 Worker 侧的不一致，补丁越多反而越容易被判自动化。
+
+### 这几个变量为什么这么设计
+
+| 变量 | 不是随便填的理由 |
+| --- | --- |
+| `rainyun_ua` | Cap.js 会核对「页面与 Web Worker 对设备的说法是否一致」。UA 声称 Windows 而实际跑在 Linux 容器 —— 这一条直接判 `automated_browser_detected`。**所以默认不覆盖**，用浏览器真实值 |
+| `rainyun_stealth` | 反直觉：指纹补丁打得越多越容易被抓。官方会检测 `navigator.permissions` / `toString()` 的补丁痕迹与 Worker 侧不一致。**默认关** |
+| `rainyun_headful` | headless-shell 缺 `plugins` / `window.chrome` / `userAgentData` 等特征，过不了 instrumentation。有 Xvfb 时用完整 Chromium 有头跑 |
+| `rainyun_min_free_mb` | 有头 Chromium 峰值约 950 MB / 23 进程。青龙 1.7G 内存下余量薄，内存不够时宁可不跑也不要 OOM 拖垮面板 |
+| `rainyun_chrome` | 青龙预设的 `YZ_CHROME` 指向 headless-shell，脚本对它只作兜底；显式指定可强制换完整内核 |
+### 资源占用（青龙 2 核 / 1.7G 实测）
+
+| 指标 | 空闲 | 跑有头 Chromium | 关闭后 |
+| --- | --- | --- | --- |
+| 可用内存 | 485 MB | 264 MB | 462 MB（完全回收） |
+| 浏览器 RSS | — | ~950 MB / 23 进程 | 0 |
+| loadavg(2核) | 0.10 | 0.59 | 0.10 |
+
+**不会拖垮青龙**，但余量薄：脚本已内置内存守卫（<420MB 直接跳过）+ 用完立即回收。
