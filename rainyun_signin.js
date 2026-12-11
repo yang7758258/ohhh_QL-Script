@@ -656,7 +656,7 @@ async function runAccount(acc, idx) {
 
 async function main() {
   log(C.b + '════════════════════════════════════════' + C.x);
-  log(C.b + '   🌈  雨云 · 每日签到（Cap.js 版） v2.0' + C.x);
+  log(C.b + '   🌈  雨云 · 每日签到（Cap.js 版） v2.1' + C.x);
   log(C.b + '════════════════════════════════════════' + C.x);
   const accounts = parseAccounts();
   if (!accounts.length) { err('未配置 rainyun_account，格式：手机号#密码'); process.exit(1); }
