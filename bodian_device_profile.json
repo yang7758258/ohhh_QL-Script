@@ -1,0 +1,18 @@
+{
+  "说明": "测试设备公共协议指纹，不含账号token或Cookie；用于纯HTTP模拟设备",
+  "cid_static": [
+    "2388",
+    "1668",
+    "zh-Hans-CN",
+    "1795252226",
+    "3968811008",
+    "63935991808",
+    "GMT+8",
+    "16.2",
+    "Apple",
+    "iPad Pro 11 inch (WiFi+Cellular)"
+  ],
+  "cid_salt": "tfZuc5IBHqOzfqZe",
+  "h5_payload": "GUZzU1FQMBZGCBJTRTAODVFRRlwvDEtYQ11bbEIQV0hGGjAOBVteHhVqTU4QHBB2LwwQV15GGBQbFFcSCBchEhReWVFUNAsLXB9YRi8MRh4SVlA2CwAQChAAdldRcQkEd20hJwp1HwFxVyUfcQpxck9UBgMADHMgVwcJCgFiTkZCXFNBYlhGWgUQGWIUAUASCBd2TFQcCBAZYhMNX1VbBnZAXhAFA1B3A1ICVQEFcFABAFQAVyYAU1ADAVdwUlQCAQMGcVddAggQGWIREkBmV0diWFYHHBBFLAMQVF9AWGJYRltAEEg=",
+  "kwflag": "a7c601b9b5132b69d5a63096b34fa04d1797644238722"
+}
