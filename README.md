@@ -10,7 +10,7 @@
 [![Forks](https://img.shields.io/github/forks/yang7758258/ohhh_QL-Script?style=flat-square&logo=github&label=Forks)](https://github.com/yang7758258/ohhh_QL-Script/fork)
 [![最近提交](https://img.shields.io/github/last-commit/yang7758258/ohhh_QL-Script?style=flat-square&label=最近提交)](https://github.com/yang7758258/ohhh_QL-Script/commits/main)
 [![仓库大小](https://img.shields.io/github/repo-size/yang7758258/ohhh_QL-Script?style=flat-square&label=仓库大小)](https://github.com/yang7758258/ohhh_QL-Script)
-[![收录](https://img.shields.io/badge/收录-62%20项-2ea44f?style=flat-square)](#四全部脚本)
+[![收录](https://img.shields.io/badge/收录-65%20项-2ea44f?style=flat-square)](#四全部脚本)
 [![运行环境](https://img.shields.io/badge/运行环境-青龙面板-2496ED?style=flat-square)](https://github.com/whyour/qinglong)
 
 [**目录**](#目录) · [**快速开始**](#五快速开始青龙面板) · [**环境变量速查**](#六环境变量速查) · [**更新说明**](#七更新说明) · [**常见问题**](#八常见问题) · [**全部脚本**](#四全部脚本) · [**问题反馈**](https://github.com/yang7758258/ohhh_QL-Script/issues)
@@ -26,9 +26,9 @@
 | [一、按需求找脚本](#一按需求找脚本) | 按品类找：运营商 / 电商 / 食品 / 家电 / 会员 / 短视频 |
 | [二、能做什么](#二能做什么) | 能力总览（签到、抽奖、多账号、风控、推送） |
 | [三、三步跑起来](#三三步跑起来) | 拉库 → 填变量 → 建任务 的流程图 |
-| [四、全部脚本](#四全部脚本) | 62 项完整清单（脚本 / 文档 / 工具） |
+| [四、全部脚本](#四全部脚本) | 65 项完整清单（脚本 / 文档 / 工具） |
 | [五、快速开始](#五快速开始青龙面板) | 青龙面板拉库命令与常见坑 |
-| [六、环境变量速查](#六环境变量速查) | 20 个项目的变量全表（折叠） |
+| [六、环境变量速查](#六环境变量速查) | 21 个项目的变量全表（折叠） |
 | [七、更新说明](#七更新说明) | 按日期倒序的变更日志 |
 | [八、常见问题](#八常见问题) | 拉库 / 推送 / 失效排查 |
 | [九、声明](#九声明) | 免责与联系方式 |
@@ -45,6 +45,7 @@
 | 🏠 **家电 · 家居** | [小天鹅](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/xiaotiane_daily.js) / [顾家家居](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/gjjj.js)  / [欧普照明](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/opple_daily.py)（[说明](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E6%AC%A7%E6%99%AE%E7%85%A7%E6%98%8E%E7%AD%BE%E5%88%B0.md)） | 鹅仔养成与数字头像、家居积分 |
 | ☁️ **云服务** | [雨云](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/rainyun_signin.js)（[说明](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E9%9B%A8%E4%BA%91%E7%AD%BE%E5%88%B0.md)） | 每日签到 +500 积分与抽奖券 |
 | 🎫 **会员 · 权益** | [Keep 奖牌](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/keep.js) / [好奇车生活](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/hqcsh.js) / [富士 instax](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/fsinstax.js) / [Zippo 芝宝](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/zippo.js)  / [酷狗概念版](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/kugou_concept_daily.js)（[说明](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E9%85%B7%E7%8B%97%E6%A6%82%E5%BF%B5%E7%89%88%E7%AD%BE%E5%88%B0.md)）  / [绿地尊享会](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/lvdi_zunxiang_signin.js)（[说明](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E7%BB%BF%E5%9C%B0%E5%B0%8A%E4%BA%AB%E7%AD%BE%E5%88%B0.md)） | 奖牌、积分、抽奖与实物兑换 |
+| 🎵 **音乐 · 泛娱乐** | [波点音乐](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/bodian_music_daily.py)（[说明](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E6%B3%A2%E7%82%B9%E9%9F%B3%E4%B9%90%E7%AD%BE%E5%88%B0.md)） | 签到 + 悬浮宝箱 + 视频拆红包 + 听歌 + 吃饭 + 每日抽奖 + 摇钱树水滴 |
 | 📱 **短视频 · 内容** | [快手极速版](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/ks_nebula_daily.js)（[说明](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E5%BF%AB%E6%89%8B%E6%9E%81%E9%80%9F%E7%89%88.md)）/ [招财鸭](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/ks_duck_signin.js) / [抓鸭子](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/ks_catch_duck.js) / [看视频](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/ks_ios_watch.js) | 金币、宝箱、招财鸭饲料、鸭鸭币 |
 | 🚫 **去广告 · QX 规则** | [彩云天气去广告](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/caiyun.qx.rewrite.conf)（[说明](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E5%BD%A9%E4%BA%91%E5%A4%A9%E6%B0%94%E5%8E%BB%E5%B9%BF%E5%91%8A.md)） | Quantumult X 重写 + 广告域名拒绝清单，开屏 / 信息流 / 插屏 / 弹窗一次干净 |
 | 🧰 **公共件** | [sendNotify.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/sendNotify.js) / [Notice.json](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/Notice.json) | 统一推送通道与远程通知 |
@@ -138,24 +139,27 @@ flowchart LR
 | 42 | 绿地尊享会（项目说明） | [README-绿地尊享签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E7%BB%BF%E5%9C%B0%E5%B0%8A%E4%BA%AB%E7%AD%BE%E5%88%B0.md) | — | 文档 | ✅ |
 | 43 | 欧普照明（签到 + 积分商城） | [opple_daily.py](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/opple_daily.py) | `OPPLE_TOKEN` | `5 8 * * *` | ✅ |
 | 44 | 欧普照明（项目说明） | [README-欧普照明签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E6%AC%A7%E6%99%AE%E7%85%A7%E6%98%8E%E7%AD%BE%E5%88%B0.md) | — | 文档 | ✅ |
-| 45 | 顺丰速运+ | [sf_qinglong.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/sf_qinglong.js) | `SfsyUrl` | `0 9 * * *` | ✅ |
-| 46 | 麦斯威尔福利社 | [mswefls.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/mswefls.js) | `mswefls` | `10 12 * * *` | ✅ |
-| 47 | Keep 奖牌 | [keep.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/keep.js) | `Keep` | `10 12 * * *` | ✅ |
-| 48 | 顾家家居 | [gjjj.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/gjjj.js) | `gjjj` | `0 7,17 * * *` | ✅ |
-| 49 | 好奇车生活 | [hqcsh.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/hqcsh.js) | `hqcsh` | `0 6,18 * * *` | ✅ |
-| 50 | 海天美味馆 | [htmwg.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/htmwg.js) | `htmwg` | `0 9,18 * * *` | ✅ |
-| 51 | 健达福利社 | [jdfls.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/jdfls.js) | `jdfls` | `10 11,12 * * *` | ✅ |
-| 52 | 富士 instax | [fsinstax.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/fsinstax.js) | `fsinstax` | `10 8 * * *` | ✅ |
-| 53 | 仰韶会员俱乐部 | [yshyjlb.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/yshyjlb.js) | `yshyjlb` | `10 10,16 * * *` | ✅ |
-| 54 | 毛铺草本荟 | [mpcbh.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/mpcbh.js) | `mpcbh` | `30 8,18 * * *` | ✅ |
-| 55 | 雀巢会员俱乐部 | [qchyjlb.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/qchyjlb.js) | `qchyjlb` | `0 9 * * *` | ✅ |
-| 56 | 日清体验馆 | [rqtyg.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/rqtyg.js) | `rqtyg` | `30 6 * * *` | ✅ |
-| 57 | 爷爷不泡茶 | [yybpc.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/yybpc.js) | `yybpc` | `10 8 * * *` | ✅ |
-| 58 | Zippo 芝宝 | [zippo.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/zippo.js) | `zippo` | `0 0,7 * * *` | ✅ |
-| 59 | 推送模块 | [sendNotify.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/sendNotify.js) | 见文件内注释 | 被调用 | 公共件 |
-| 60 | 远程通知 | [Notice.json](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/Notice.json) | — | 被调用 | 公共件 |
-| 61 | 彩云天气去广告（QX 重写） | [caiyun.qx.rewrite.conf](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/caiyun.qx.rewrite.conf) | — | 客户端本地 | QX 规则 |
-| 62 | 彩云天气去广告（脚本） | [caiyun_ad.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/caiyun_ad.js) | — | 客户端本地 | QX 规则 |
+| 45 | 波点音乐（签到 + 金币任务） | [bodian_music_daily.py](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/bodian_music_daily.py) | `BD_UID` / `BD_H5_TOKEN` | `15 8 * * *` | ✅ |
+| 46 | 波点音乐（多账号入口） | [bodian_multi_account.py](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/bodian_multi_account.py) | `BD_ACCOUNTS` | 手动/自定义 | ✅ |
+| 47 | 波点音乐（项目说明） | [README-波点音乐签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E6%B3%A2%E7%82%B9%E9%9F%B3%E4%B9%90%E7%AD%BE%E5%88%B0.md) | — | 文档 | ✅ |
+| 48 | 顺丰速运+ | [sf_qinglong.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/sf_qinglong.js) | `SfsyUrl` | `0 9 * * *` | ✅ |
+| 49 | 麦斯威尔福利社 | [mswefls.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/mswefls.js) | `mswefls` | `10 12 * * *` | ✅ |
+| 50 | Keep 奖牌 | [keep.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/keep.js) | `Keep` | `10 12 * * *` | ✅ |
+| 51 | 顾家家居 | [gjjj.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/gjjj.js) | `gjjj` | `0 7,17 * * *` | ✅ |
+| 52 | 好奇车生活 | [hqcsh.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/hqcsh.js) | `hqcsh` | `0 6,18 * * *` | ✅ |
+| 53 | 海天美味馆 | [htmwg.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/htmwg.js) | `htmwg` | `0 9,18 * * *` | ✅ |
+| 54 | 健达福利社 | [jdfls.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/jdfls.js) | `jdfls` | `10 11,12 * * *` | ✅ |
+| 55 | 富士 instax | [fsinstax.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/fsinstax.js) | `fsinstax` | `10 8 * * *` | ✅ |
+| 56 | 仰韶会员俱乐部 | [yshyjlb.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/yshyjlb.js) | `yshyjlb` | `10 10,16 * * *` | ✅ |
+| 57 | 毛铺草本荟 | [mpcbh.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/mpcbh.js) | `mpcbh` | `30 8,18 * * *` | ✅ |
+| 58 | 雀巢会员俱乐部 | [qchyjlb.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/qchyjlb.js) | `qchyjlb` | `0 9 * * *` | ✅ |
+| 59 | 日清体验馆 | [rqtyg.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/rqtyg.js) | `rqtyg` | `30 6 * * *` | ✅ |
+| 60 | 爷爷不泡茶 | [yybpc.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/yybpc.js) | `yybpc` | `10 8 * * *` | ✅ |
+| 61 | Zippo 芝宝 | [zippo.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/zippo.js) | `zippo` | `0 0,7 * * *` | ✅ |
+| 62 | 推送模块 | [sendNotify.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/sendNotify.js) | 见文件内注释 | 被调用 | 公共件 |
+| 63 | 远程通知 | [Notice.json](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/Notice.json) | — | 被调用 | 公共件 |
+| 64 | 彩云天气去广告（QX 重写） | [caiyun.qx.rewrite.conf](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/caiyun.qx.rewrite.conf) | — | 客户端本地 | QX 规则 |
+| 65 | 彩云天气去广告（脚本） | [caiyun_ad.js](https://raw.githubusercontent.com/yang7758258/ohhh_QL-Script/refs/heads/main/caiyun_ad.js) | — | 客户端本地 | QX 规则 |
 
 ---
 
@@ -706,6 +710,51 @@ export OPPLE_PUSH="on"                   # 推送开关
 </details>
 
 <details>
+<summary><b>波点音乐 bodian_music_daily.py</b>  ·  <code>BD_UID</code> / <code>BD_H5_TOKEN</code></summary>
+
+```bash
+# 会话字段可用环境变量覆盖（默认读 bodian_session.json）
+export BD_UID="你的uid"
+export BD_H5_TOKEN="你的h5_token"
+export BD_H5_PAYLOAD="你的payload"
+export BD_KWFLAG="你的kwflag"
+
+# 任务与节奏
+export BD_TASKS="sign,floatBox,video,turnCard,listen,dine,lottery,gameTree"
+export BD_MAX_ADS="20"                    # 单轮最多取几次广告
+export BD_NORMAL_ROUNDS="25"              # 每轮普通任务次数
+export BD_UPGRADE_MAX="50"                # 单条升级链最多档数
+export BD_CLAIM_COOLDOWN_MIN="15"         # 每笔金币后随机冷却下限（秒）
+export BD_CLAIM_COOLDOWN_MAX="17"         # 上界
+export BD_MAX_RUNTIME="3900"              # 单次运行上限（秒）
+```
+
+| 变量 | 必需 | 默认 | 说明 |
+| :--- | :---: | :--- | :--- |
+| `BD_UID` / `BD_H5_TOKEN` / `BD_H5_PAYLOAD` | ⚠️ | 读 session | 不填就从 `bodian_session.json` 取 |
+| `BD_DATA_DIR` | ⬜ | 脚本目录 | 运行期文件（session / cookie / 模板）所在目录 |
+| `BD_SESSION_FILE` | ⬜ | `bodian_session.json` | 直接指定会话文件路径 |
+| `BD_TASKS` | ⬜ | 见上 | 要跑哪些任务，逗号分隔 |
+| `BD_MAX_ADS` | ⬜ | `20` | 单轮最多取几次广告 |
+| `BD_NORMAL_ROUNDS` | ⬜ | `25` | 每轮普通任务次数 |
+| `BD_UPGRADE_MAX` | ⬜ | `50` | 单条升级链最多档数 |
+| `BD_CLAIM_COOLDOWN_MIN` / `_MAX` | ⬜ | `15` / `17` | **每笔金币成功后的随机冷却**（风控节流） |
+| `BD_MAX_RUNTIME` | ⬜ | `3900` | 单次运行上限秒数 |
+| `BD_EMPTY_MAX` / `BD_MINT_WAIT` | ⬜ | `3` / `90` | 取票通道空几次收工 / 等广告填充最长秒数 |
+
+> ⚠️ **仓库里只有代码，没有运行期数据**。下面 5 个文件含会话与设备信息，一律 gitignore，必须自备：
+> `bodian_session.json`（必需）/ `bodian_cookie.bin`（广告任务）/ `bodian_mint_templates.json` / `bodian_mint_template.bin` / `bodian_report_template.bin`。
+> 缺 `bodian_session.json` 会直接退出（码 2）并提示；缺 cookie 只跳过广告类任务，其余照跑。
+>
+> **风控节流**：每笔金币领奖成功后随机冷却 15–17 秒；连续 3 次广告校验失败即熔断本轮全部广告任务，不重试。
+>
+> 多账号用 `bodian_multi_account.py`：每账号独立临时会话、独立进程、默认间隔 60–180 秒。
+>
+> 完整说明（自备文件清单、摇钱树签名、实测状态）：[README-波点音乐签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E6%B3%A2%E7%82%B9%E9%9F%B3%E4%B9%90%E7%AD%BE%E5%88%B0.md)
+
+</details>
+
+<details>
 <summary><b>顺丰速运+ sf_qinglong.js</b>  ·  <code>SfsyUrl</code></summary>
 
 ```bash
@@ -732,6 +781,7 @@ export sf_tasks="off"                          # 跳过任务只签到
 
 | 日期 | 内容 |
 |:---|:---|
+| **2026-12-19** | 🎵 **新增波点音乐**：`bodian_music_daily.py` + `bodian_multi_account.py`（签到 / 悬浮宝箱 / 视频拆红包 / 翻卡 / 听歌 / 吃饭 / 每日抽奖 / 摇钱树 H5，纯 HTTP 零注入）<br>🔧 多频道自造血池：mint → marker 核销 → 领奖，`f17=getCid` 已攻克，单轮 44 次广告实测新增 9606<br>🌳 摇钱树独立签名域：`HMAC-SHA256(Base64解码(session_key), 规范请求串)`，纯 Python 已跑通<br>🛡 节流：每笔金币后随机冷却 15–17 秒，连续 3 次广告校验失败即熔断本轮<br>📄 [README-波点音乐签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E6%B3%A2%E7%82%B9%E9%9F%B3%E4%B9%90%E7%AD%BE%E5%88%B0.md) 列清 5 个必须自备的运行期文件（均 gitignore）<br>🔒 隐私审查：不含任何 uid / token / payload / cookie / 设备模板；逆向报告与全部探针未入库 |
 | **2026-12-11** | ☁️ **雨云 v2.1**：`rainyun_signin.js` 定位到 Cap.js 判自动化的真因 —— instrumentation 会核对「页面与 Web Worker 对设备的说法是否一致」，**UA 写 Windows 而容器实际是 Linux**，这一条直接暴露<br>🔧 修法反直觉：**不覆盖 UA** + 有头 Chromium（Xvfb）+ **关掉**指纹补丁（补丁越多越容易被抓）<br>🧠 新增 `rainyun_headful` / `rainyun_min_free_mb` / `rainyun_stealth` / `rainyun_chrome` / `rainyun_ua` 五个变量，含内存守卫（<420MB 跳过浏览器）<br>✅ 2026-12-11 14:19 实测 `redeem 200` → 签到成功 +500 分<br>📄 README 补「资源占用实测」（青龙 2 核 1.7G：跑完 462MB 完全回收）<br>🔒 隐私审查：掩码手机号统一占位、移除青龙账号 ID 与本机路径 |
 | **2026-12-09**（二） | 🔧 **修复 `oppo_store_daily.js` 启动即崩**：`ENV_SIGN_ACT is not defined` —— 上一次改头部时丢掉一个注释闭合符 `*/`，块注释从第 1 行一路吞到第 220 行，`ENV_SIGN_ACT` / `ENV_CREDITS_ADD` 等 11 个常量全被当成注释内容<br>🧪 验证方式改进：这类问题 `node --check` 查不出来（注释吞代码时语法依然合法），改为**下载仓库文件实跑**，退出码 0 才算过<br>🧹 顺手清掉 3 处日志里的 `附带脚本/` 本地路径前缀；本地源文件与仓库同步（补 `new Env` / `cron`） |
 | **2026-12-09**（三） | 🚲 **哈啰出行更新**：`hellobike_welfare.js` **UA 改为五段可配置**（`HELLOBIKE_UA_OS` / `_CHROME` / `_WX` / `_XWEB` / `_MP`），默认只留「Windows 微信小程序 web-view」通用形态，整串 `HELLOBIKE_UA` 仍可一键覆盖<br>🔍 新增 `--preview`（打印推送原文不发通知）与 `--check`（只验登录态与票据到期，失效返回 1）<br>🎬 抵扣通道观看数可调：`HELLOBIKE_ALIPAY_ROUNDS`（默认 10，该通道单周期上限 500）<br>📍 坐标默认改中性 `116.397428` / `39.90923`（原为抓包地），建议改成自己常驻地<br>📄 [README-哈啰签到.md](README-哈啰签到.md) 首次发布（环境变量全表 / UA 分段 / 边界说明）<br>🔒 隐私审查：移除真机 UA 示例、token 前缀打码、坐标中性化 |
