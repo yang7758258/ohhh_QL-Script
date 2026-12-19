@@ -1,0 +1,10 @@
+[
+  {
+    "alias": "示例账号",
+    "uid": "YOUR_UID",
+    "token": "YOUR_H5_TOKEN",
+    "payload": "YOUR_H5_PAYLOAD_HEADER",
+    "kwflag": "YOUR_KWFLAG",
+    "tree_session": ""
+  }
+]
