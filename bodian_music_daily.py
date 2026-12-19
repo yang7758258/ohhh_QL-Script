@@ -5,35 +5,33 @@
 #  脚本文件：bodian_music_daily.py
 #  更新说明：
 #    2026-12-18  Mist  攻克 f17=getCid，滚动 mint → marker 核销 → 领奖，全链路纯 HTTP
-#    2026-12-19  Mist  仓库首发：补 new Env / cron 供青龙识别；会话文件缺失时给出明确提示
+#    2026-12-19  Mist  **移除内置真机指纹与签名盐**，改为 BD_CID_STATIC / BD_CID_SALT 由使用方私有配置提供
 # -------------------------------------------------------------------------
 #  Author : Mist
 #  声明   : 仅供个人学习与技术研究，仅用于自己有权操作的账号，风险自负
 # -------------------------------------------------------------------------
-#  cron "15 8 * * *" bodian_music_daily.py
-#  new Env('波点音乐');
+#  new Env('波点音乐（主脚本）');   # 手动/会话模式入口，不建定时任务（推荐用 bodian_cookie_entry.py）
 # -------------------------------------------------------------------------
 #
-#  【依赖的运行期文件】(均不入库，需自备，放在脚本同目录或 BD_DATA_DIR 指定目录)
-#    bodian_session.json         会话：uid / h5_token / payload / claim_template（必需）
-#    bodian_cookie.bin           广告频道 cookie（视频/广告类任务需要）
-#    bodian_mint_templates.json  多频道自造血池模板（可选，缺省时退回单模板）
-#    bodian_mint_template.bin    原生广告模板（可选）
-#    bodian_report_template.bin  上报模板（可选）
+#  【两种用法】
+#   推荐：不填本脚本任何变量，改用 bodian_cookie_entry.py（只需 BD_COOKIE）
+#   进阶：自己准备 bodian_session.json，再按需配下面这些
 #
 #  【环境变量】
-#    BD_UID / BD_H5_TOKEN / BD_H5_PAYLOAD   覆盖 session 里的对应字段
-#    BD_KWFLAG        kwflag 覆盖值
-#    BD_TASKS        逗号分隔，默认 sign,floatBox,video,turnCard,listen,dine,lottery,gameTree
-#    BD_MAX_ADS      单轮最多取几次广告（默认 20）
-#    BD_NORMAL_ROUNDS    每轮普通任务次数（默认 25）
-#    BD_UPGRADE_MAX      单条升级链最多档数（默认 50）
-#    BD_CLAIM_COOLDOWN_MIN / BD_CLAIM_COOLDOWN_MAX   每笔金币后的随机冷却（默认 15 / 17 秒）
-#    BD_MAX_RUNTIME  单次运行上限秒数（默认 3900）
-#    BD_DATA_DIR     运行期文件所在目录
+#    BD_UID / BD_H5_TOKEN / BD_H5_PAYLOAD   覆盖会话字段
+#    BD_KWFLAG          kwflag 覆盖值
+#    BD_CID_STATIC      TME 客户端设备字段（JSON 数组，10 项，顺序见配置说明）
+#    BD_CID_SALT        客户端派生盐 —— **必须自己配，仓库不放真值**
+#    BD_TASKS           逗号分隔，默认 sign,floatBox,video,turnCard,listen,dine,lottery,gameTree
+#    BD_MAX_ADS / BD_NORMAL_ROUNDS / BD_UPGRADE_MAX
+#    BD_CLAIM_COOLDOWN_MIN / _MAX   每笔金币后随机冷却（默认 15 / 17 秒）
+#    BD_MAX_RUNTIME     单次运行上限秒数（默认 3900）
 #
-#  【用法】python3 bodian_music_daily.py
-#         青龙：task bodian_music_daily.py
+#  【运行期文件】(均不入库)
+#    bodian_session.json          会话（必需）
+#    bodian_mint_templates.json   TME 取票模板池（缺失则广告领奖跳过）
+#    bodian_report_template.bin   marker 核销模板（缺失则无法核销）
+#    bodian_tree_session.json     摇钱树会话（缺失则 gameTree 跳过）
 import os,sys,io,json,time,datetime,gzip,re,hashlib,random,copy,urllib.parse,base64,threading
 import requests
 sys.stdout=io.TextIOWrapper(sys.stdout.buffer,encoding='utf-8',errors='replace')
@@ -94,16 +92,7 @@ def claim_cooldown(label=''):
     lo,hi=_cooldown_bounds(); delay=random.uniform(lo,hi); log(ICON['sleep']+' 风控冷却：%.2f秒'%delay); time.sleep(delay)
 # ---------- session ----------
 sf=os.environ.get('BD_SESSION_FILE',os.path.join(ROOT,'bodian_session.json'))
-if not os.path.exists(sf):
-    print('❌ 找不到会话文件：%s'%sf)
-    print('   这是必需文件（含 uid / h5_token / payload / claim_template），出于隐私不入库，需自备。')
-    print('   放法与字段说明见 README-波点音乐签到.md「部署」一节；也可用 BD_DATA_DIR 指定所在目录。')
-    raise SystemExit(2)
-try:
-    S=json.load(open(sf,encoding='utf-8'))
-except Exception as e:
-    print('❌ 会话文件解析失败：%s（%s）'%(sf,e))
-    raise SystemExit(2)
+S=json.load(open(sf,encoding='utf-8'))
 UID=str(os.environ.get('BD_UID',S['uid'])); H5TOK=os.environ.get('BD_H5_TOKEN',S['h5_token']); PAYLOAD=os.environ.get('BD_H5_PAYLOAD',S['payload'])
 BASE=json.loads(json.dumps(S['claim_template']))
 BASE['uid']=int(UID) if UID.isdigit() else UID
@@ -153,9 +142,11 @@ def listen_report(iid):
     try:r=HTTP.get(url,headers=hd,data=b'null',timeout=20); return r.json()
     except Exception as e:return {'code':-1,'msg':type(e).__name__}
 # ---------- f17 / getPbCompressAd ----------
-CID_STATIC=['2388','1668','zh-Hans-CN','1795252226','3968811008','63935991808','GMT+8','16.2','Apple','iPad Pro 11 inch (WiFi+Cellular)']
-CID_SALT='tfZuc5IBHqOzfqZe'
-def cid(tm,seq): return hashlib.md5('#'.join(CID_STATIC+[str(tm),seq,CID_SALT]).encode()).hexdigest()
+CID_STATIC=json.loads(os.environ.get('BD_CID_STATIC','[]')) # 由使用方私有配置提供，勿把真机指纹写入仓库
+CID_SALT=os.environ.get('BD_CID_SALT','') # 客户端签名盐由使用方配置
+def cid(tm,seq):
+    if not CID_STATIC or not CID_SALT:raise RuntimeError('缺少 BD_CID_STATIC/BD_CID_SALT 私有设备配置，无法使用TME取票')
+    return hashlib.md5('#'.join(CID_STATIC+[str(tm),seq,CID_SALT]).encode()).hexdigest()
 _legacy_tpl=os.path.join(ROOT,'bodian_mint_template.bin'); TF=parse(open(_legacy_tpl,'rb').read()) if os.path.exists(_legacy_tpl) else []
 # normalize ad_user_info dynamic fields
 TF2=[]
@@ -217,13 +208,7 @@ def state():
     h=h5('GET','/api/advert/earning/h5/home',{'refresh':'1'}); d=h.get('data',{}) if isinstance(h.get('data'),dict) else {}; return d.get('userInfo',{}).get('balance'),d
 # ---------- main loop ----------
 def main():
-    maxn=int(os.environ.get('BD_MAX_ADS','20')); okn=0; gained=0; reason='max'
-    ckf=os.path.join(ROOT,'bodian_cookie.bin')
-    if not os.path.exists(ckf):
-        log(ICON['fail']+' 缺少广告频道 cookie：%s'%ckf)
-        log('   视频/广告类任务需要这个文件；不需要就把它从 BD_TASKS 里去掉再跑')
-        return
-    ck=open(ckf,'rb').read()
+    maxn=int(os.environ.get('BD_MAX_ADS','20')); ck=open(os.path.join(ROOT,'bodian_cookie.bin'),'rb').read(); okn=0; gained=0; reason='max'
     bal,_=state(); log(ICON['rocket']+' 启动 v1 balance=%s recipe=f17-cid'%bal)
     for i in range(1,maxn+1):
         bb=mint(ck); nc=top_cookie(bb)
