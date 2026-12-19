@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # -------------------------------------------------------------------------
-#  项目名称：波点音乐（多账号串行入口）
+#  项目名称：波点音乐（多账号串行入口 · 会话文件模式）
 #  脚本文件：bodian_multi_account.py
 #  更新说明：
-#    2026-12-18  Mist  多账号串行：每账号独立临时会话、独立子进程、账号间随机冷却
-#    2026-12-19  Mist  仓库首发：补 new Env 供青龙显示名称（不建定时任务，避免与主脚本重复跑）
+#    2026-12-18  Mist  每账号独立临时会话、独立子进程，账号间随机冷却
+#    2026-12-19  Mist  仓库首发：补 new Env 供青龙显示名称（不建定时任务，避免与主入口重复跑）
 # -------------------------------------------------------------------------
 #  Author : Mist
 #  声明   : 仅供个人学习与技术研究，仅用于自己有权操作的账号，风险自负
@@ -13,24 +13,18 @@
 #  new Env('波点音乐（多账号）');   # 辅助入口，不建定时任务
 # -------------------------------------------------------------------------
 #
-#  用法：python3 bodian_multi_account.py
-#  配置：把 bodian_accounts.example.json 复制成 bodian_accounts.json，
+#  配置：复制 bodian_accounts.example.json 为 bodian_accounts.json，
 #        每项填 {alias, uid, token, payload, kwflag, tree_session(可选)}
-#        也可用环境变量 BD_ACCOUNTS 直接给 JSON 数组。
+#        也可用 BD_ACCOUNTS 直接给 JSON 数组。
 #  间隔：BD_ACCOUNT_GAP_MIN / BD_ACCOUNT_GAP_MAX（默认 60 / 180 秒）
+#  提示：只想填 Cookie 的话用 bodian_cookie_entry.py 的 BD_COOKIES，不必走这里。
 import os,sys,io,json,time,random,subprocess,tempfile,shutil
 HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.environ.get('BD_DATA_DIR') or (os.path.dirname(HERE) if os.path.basename(HERE)=='主脚本' else HERE)
 sys.stdout=io.TextIOWrapper(sys.stdout.buffer,encoding='utf-8',errors='replace',line_buffering=True)
 def load_accounts():
     raw=os.environ.get('BD_ACCOUNTS','').strip()
     if raw:return json.loads(raw)
-    p=os.environ.get('BD_ACCOUNTS_FILE',os.path.join(ROOT,'bodian_accounts.json'))
-    if not os.path.exists(p):
-        print('❌ 找不到账号配置：%s'%p)
-        print('   把 bodian_accounts.example.json 复制成 bodian_accounts.json 再填自己的账号；')
-        print('   或用环境变量 BD_ACCOUNTS 直接给 JSON 数组。')
-        raise SystemExit(2)
-    return json.load(open(p,encoding='utf-8'))
+    p=os.environ.get('BD_ACCOUNTS_FILE',os.path.join(ROOT,'bodian_accounts.json')); return json.load(open(p,encoding='utf-8'))
 def main():
     accounts=load_accounts(); gapmin=float(os.environ.get('BD_ACCOUNT_GAP_MIN','60')); gapmax=float(os.environ.get('BD_ACCOUNT_GAP_MAX','180')); runtmp=tempfile.mkdtemp(prefix='bd_accounts_'); results=[]
     try:
