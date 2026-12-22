@@ -582,6 +582,9 @@ export MAIMEN_PUSH="on"                  # 推送开关
 
 ```bash
 export SHANGOU_CK="备注#Cookie"           # 必填，多账号 & 或换行
+export SHANGOU_MP="1"                      # 微信小程序环境伪装（默认开，别关）
+export SHANGOU_PROXY="http://user:pass@host:port"   # 机房必填：住宅代理
+export SHANGOU_X5SEC="..."                 # 可选：幸运星 TMD 滑块通行证
 export SHANGOU_TASKS="on"                  # 任务模块
 export SHANGOU_LOTTERY="0"                 # 1 = 开启幸运星夺宝
 export SHANGOU_DRAW_MAX="6"                # 免单抽奖最大次数
@@ -600,12 +603,22 @@ export SHANGOU_PUSH="on"                   # 推送开关
 | `SHANGOU_DRAW_MAX` | ⬜ | `6` | 免单抽奖最大次数 |
 | `SHANGOU_PUSH` | ⬜ | `on` | 推送开关 |
 | `SHANGOU_DELAY` | ⬜ | `8` | 多账号间隔（秒） |
+| `SHANGOU_MP` | ⬜ | `1` | **微信小程序环境伪装**（默认开）。关掉会撞 `405::行为受限` 与 TMD 滑块 |
+| `SHANGOU_PROXY` | ⬜ | 空 | **机房必填**：住宅代理 `http://user:pass@host:port`，否则写接口回 `risk_check_error` |
+| `SHANGOU_X5SEC` | ⬜ | 空 | 幸运星 TMD 滑块通行证：真机手动过一次取 Cookie 里的 x5sec |
+| `SHANGOU_BRIDGE` | ⬜ | 空 | （可选/实验）平板 frida 桥接 `http://127.0.0.1:18990`，留空走纯 HTTP |
+| `SHANGOU_UA` | ⬜ | App 默认 | 请求 UA，建议按抓包填 |
+| `SHANGOU_UMT` / `SHANGOU_UTDID` / `SHANGOU_ELE_UA` | ⬜ | 空 | 真机设备令牌（领奖 / 打点必需） |
+| `SHANGOU_PACE_VIEW_MIN` / `_TRIGGER_MIN` / `_CLAIM_MIN` | ⬜ | 5000 / 3000 / 2200 | 浏览打点 / 三方触发 / 领奖前的随机等待（毫秒） |
 
 > 两个活动：**闪购抽免单**（签到领机会 1-1-2-3-5，连签 5 天共 12 次）与 **幸运星**（签到 + 任务集合 3112）。
 >
 > 签名是 `md5(token & t & appKey & data)`，token 取 `_m_h5_tk` 下划线前半段；任务类接口的 Aladdin 投放校验参数必须放 query string。
 >
-> **v1.1 握手修正**：原来用 `mtop.common.gettimestamp` 拿 `_m_h5_tk`，那是匿名接口只下发**游客令牌**，
+> **v1.7 小程序时代**：H5 网关对桌面 / App UA 直接判 `405::行为受限` 并弹 TMD 滑块，
+> 默认改用微信小程序环境（UA + Referer servicewechat + `x-tap:wx` + 小程序 x-ele-ua + aladdin 并入 data）才放行；
+> 机房另需住宅代理（`SHANGOU_PROXY`），幸运星仍撞 TMD 时填 `SHANGOU_X5SEC` 或走平板桥接。
+>> **v1.1 握手修正**：原来用 `mtop.common.gettimestamp` 拿 `_m_h5_tk`，那是匿名接口只下发**游客令牌**，
 > 拿它调业务接口会叠风控分（机房 IP 直接 `USER_RISK`）。现改为优先 `mtop.alsc.user.session.ele.check` 拿**用户级令牌**，公共接口只在完全拿不到时兜底。
 >
 > 完整变量表：`环境变量说明-淘宝闪购.md` · 说明：[README-淘宝闪购签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E6%B7%98%E5%AE%9D%E9%97%AA%E8%B4%AD%E7%AD%BE%E5%88%B0.md)
@@ -780,6 +793,7 @@ export sf_tasks="off"                          # 跳过任务只签到
 
 | 日期 | 内容 |
 |:---|:---|
+| **2026-12-22** | 🛒 **淘宝闪购 v1.7-miniprogram**：`shangou_daily.js` **默认开微信小程序环境伪装** —— H5 网关对桌面 / App UA 直接判 `405::行为受限` 并弹 TMD 滑块，改用小程序 UA + `Referer servicewechat` + `x-tap:wx` + 小程序 x-ele-ua + aladdin 并入 data 才放行<br>🏠 **新增住宅代理** `SHANGOU_PROXY`：机房 IP 被阿里信誉库标成代理，写接口回 `risk_check_error`，配一条住宅代理即可<br>🧩 **新增 `SHANGOU_X5SEC`**：幸运星任务的 TMD 滑块通行证；或走实验性平板桥接 `SHANGOU_BRIDGE`（frida 直连原生 MtopService）<br>⚙️ 新增可配节奏 `SHANGOU_PACE_*`（浏览 / 触发 / 领奖各自的随机等待）、`SHANGOU_UA`、任务开关 `SHANGOU_P2P`<br>📄 [环境变量说明-淘宝闪购.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/%E7%8E%AF%E5%A2%83%E5%8F%98%E9%87%8F%E8%AF%B4%E6%98%8E-%E6%B7%98%E5%AE%9D%E9%97%AA%E8%B4%AD.md) 与 [README-淘宝闪购签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E6%B7%98%E5%AE%9D%E9%97%AA%E8%B4%AD%E7%AD%BE%E5%88%B0.md) 同步更新（含排错表三条新症状）<br>🔒 隐私审查：默认坐标改中性值；作者助力位 `SHANGOU_AUTHOR_SHARE_ID` 只认环境变量，不入库 |
 | **2026-12-19**（二） | 🎵 **波点音乐重做**：改为 **Cookie 直填版** —— 只需一条 `BD_COOKIE` 即可跑，新增 `bodian_cookie_entry.py`（建会话）+ `bodian_build_templates.py`（从自己设备抓包生成模板）<br>🔐 **移除脚本内硬编码的真机指纹与签名盐**（上一版把 `cid_static` / `cid_salt` 写在代码里，不该进公开仓库），改为 `BD_CID_STATIC` / `BD_CID_SALT` 私有配置<br>🌳 摇钱树客户端独立为 `_tree_pure_client.py`：`HMAC-SHA256(Base64解码(session_key), 规范请求串)`<br>📄 [README-波点音乐签到.md](https://github.com/yang7758258/ohhh_QL-Script/blob/main/README-%E6%B3%A2%E7%82%B9%E9%9F%B3%E4%B9%90%E7%AD%BE%E5%88%B0.md) 重写为九章（含「关于随包设备模板」的共用设备说明）<br>🔒 隐私审查：无 uid / token / Cookie；逆向报告与抓包导出未入库 |
 | **2026-12-11** | ☁️ **雨云 v2.1**：`rainyun_signin.js` 定位到 Cap.js 判自动化的真因 —— instrumentation 会核对「页面与 Web Worker 对设备的说法是否一致」，**UA 写 Windows 而容器实际是 Linux**，这一条直接暴露<br>🔧 修法反直觉：**不覆盖 UA** + 有头 Chromium（Xvfb）+ **关掉**指纹补丁（补丁越多越容易被抓）<br>🧠 新增 `rainyun_headful` / `rainyun_min_free_mb` / `rainyun_stealth` / `rainyun_chrome` / `rainyun_ua` 五个变量，含内存守卫（<420MB 跳过浏览器）<br>✅ 2026-12-11 14:19 实测 `redeem 200` → 签到成功 +500 分<br>📄 README 补「资源占用实测」（青龙 2 核 1.7G：跑完 462MB 完全回收）<br>🔒 隐私审查：掩码手机号统一占位、移除青龙账号 ID 与本机路径 |
 | **2026-12-09**（二） | 🔧 **修复 `oppo_store_daily.js` 启动即崩**：`ENV_SIGN_ACT is not defined` —— 上一次改头部时丢掉一个注释闭合符 `*/`，块注释从第 1 行一路吞到第 220 行，`ENV_SIGN_ACT` / `ENV_CREDITS_ADD` 等 11 个常量全被当成注释内容<br>🧪 验证方式改进：这类问题 `node --check` 查不出来（注释吞代码时语法依然合法），改为**下载仓库文件实跑**，退出码 0 才算过<br>🧹 顺手清掉 3 处日志里的 `附带脚本/` 本地路径前缀；本地源文件与仓库同步（补 `new Env` / `cron`） |
