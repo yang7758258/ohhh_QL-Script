@@ -5,16 +5,38 @@
  *  更新说明：
  *    2026-12-01  Mist  仓库首发：闪购抽免单 + 幸运星签到任务，纯 HTTP 无第三方依赖
  *    2026-12-02  Mist  握手接口改为业务接口拿用户级 _m_h5_tk，修复「拿游客令牌调业务接口被叠风控」
+ *    2026-12-22  Mist  v1.7 默认开微信小程序环境伪装；新增住宅代理 / x5sec 通行证 / 平板 mtop 桥接；
+ *                     补 HTTPS 代理 CONNECT 隧道、UA 与设备令牌可配、节奏与助力开关
  * -------------------------------------------------------------------------
  *  Author : Mist
  *  声明   : 仅供个人学习与技术研究，仅用于自己有权操作的账号，风险自负
  * -------------------------------------------------------------------------
  *  cron "20 9 * * *" shangou_daily.js
  *  new Env('淘宝闪购（免单+幸运星）');
+ * -------------------------------------------------------------------------
+ *
+ *  【两个活动】
+ *    闪购抽免单（ETMD）   签到领机会 1-1-2-3-5（连签 5 天共 12 次）/ 抽免单卡 / 任务集合 2602
+ *    幸运星（interact_center） 签到 signinandreceive / 任务集合 3112 / 可选夺宝（SHANGOU_LOTTERY=1）
+ *
+ *  【通道与签名】
+ *    H5 mtop 网关 https://waimai-guide.ele.me/h5/<api>/<ver>/5.0/
+ *    sign = md5(token & t & appKey & data)，token = _m_h5_tk 下划线前半段
+ *    任务类接口的 Aladdin 投放校验参数必须放 query string（platform / product / ttid / locationInfos）
+ *
+ *  【为什么 v1.7 默认开小程序伪装】
+ *    H5 网关对桌面 / App UA 直接判「405::行为受限」并弹 TMD 滑块（FAIL_SYS_USER_VALIDATE）；
+ *    改成微信小程序 UA + Referer servicewechat + x-tap:wx + 小程序 x-ele-ua + aladdin 并入 data 才放行。
+ *    机房 IP 另需住宅代理（SHANGOU_PROXY），否则写接口回 risk_check_error。
+ *    仍撞 TMD 时：填 SHANGOU_X5SEC（真机手动过一次拿到的 x5sec），或走平板桥接 SHANGOU_BRIDGE。
+ *
+ *  【本地调试】node shangou_daily.js --dry   只读巡检不发写请求
  */
 "use strict";
 
 const https = require("node:https");
+const http = require("node:http");
+const tls = require("node:tls");
 const crypto = require("node:crypto");
 const path = require("node:path");
 const fs = require("node:fs");
@@ -97,7 +119,7 @@ const RISK_RE = /FAIL_BIZ_USER_RISK|RISK_USER|USER_RISK|risk_check_error|用户�
 const ALREADY_RE = /HAS_SIGN_IN|ALREADY|REPEAT|已经签到|已签到|重复助力|SHARER_HAVE_VOTED/;
 const isRisk = (s) => RISK_RE.test(String(s || ""));
 
-const VERSION = "v1.4-umt";
+const VERSION = "v1.7-miniprogram";
 /* ---------------------------- 配置（全部来自环境变量） ---------------------------- */
 
 const env = (k, d) => {
@@ -120,6 +142,14 @@ const CONFIG = {
   umt: env("SHANGOU_UMT", "").trim(),
   utdid: env("SHANGOU_UTDID", "").trim(),
   eleUa: env("SHANGOU_ELE_UA", "").trim(),
+
+  /**
+   * 人机验证通行证（可选）
+   * 幸运星任务接口（bizScene=interact_center）会要求 TMD 滑块。
+   * 在任意真机/浏览器上手动过一次后，会种下 x5sec Cookie，
+   * 把它填到这里（整段 "x5sec=xxxx" 或只填值都行），脚本会自动并入 Cookie。
+   */
+  x5sec: env("SHANGOU_X5SEC", "").trim(),
 
   // 模块开关
   tasks: flag("SHANGOU_TASKS", "on") !== "off",
@@ -150,6 +180,35 @@ const CONFIG = {
     // 默认留空；作者自己的号在跑时，填 SHANGOU_AUTHOR_UID=你的unb 即可
     uid: env("SHANGOU_AUTHOR_UID", "").trim(),
   },
+
+  /**
+   * 出口代理（机房/云服务器必填）
+   * 阿里巴巴 IP 信誉库把常见云服务器段标为代理，写接口会直接返回
+   * risk_check_error / FAIL_SYS_USER_VALIDATE。填一条住宅代理即可解决。
+   * 格式：http://user:pass@host:port  或  http://host:port
+   */
+  proxy: env("SHANGOU_PROXY", "").trim(),
+
+  /**
+   * 平板 Mtop 桥接（可选）
+   * 填 http://127.0.0.1:18990 后，所有 mtop 请求改由 frida 发给 iPad 饿了么 App 的
+   * 原生 MtopService 执行（appkey 24894833 + 设备签名），不再走 H5 网关，
+   * 幸运星(interact_center)的 TMD 滑块(FAIL_SYS_USER_VALIDATE) 不会再出现。
+   * 桥接服务见 frida_mtop_bridge.py（本地工具，未随仓库发布）
+   */
+  bridge: env("SHANGOU_BRIDGE", "").trim(),
+
+  /**
+   * 微信小程序环境伪装（默认 开）
+   * 饿了么 H5 网关(appkey 12574478)对桌面/App UA 判 "405::行为受限"，且会触发
+   * TMD 滑块(FAIL_SYS_USER_VALIDATE)。改成微信小程序 UA + Referer servicewechat
+   * + x-tap:wx + 小程序 x-ele-ua + aladdin 参数并入 data 后，接口才真正放行。
+   * （参考 checkinhub 的 eleme.py 实测：UA 不对就一定被拦）
+   */
+  mp: flag("SHANGOU_MP", "1") !== "0",
+  mpAppid: env("SHANGOU_MP_APPID", "wxece3a9a4c82f58c9").trim(),
+  mpWxVer: env("SHANGOU_MP_WXVER", "8.0.58").trim(),
+  mpVersion: env("SHANGOU_MP_VERSION", "12.8.8").trim(),
 };
 
 const DRY = process.argv.includes("--dry");
@@ -204,35 +263,88 @@ function pickNumber(...vals) {
 
 /* ---------------------------- 传输 ---------------------------- */
 
+/** HTTP 代理 CONNECT 隧道：返回一条已连通的裸 socket */
+function proxyTunnel(proxyUrl, targetHost, targetPort) {
+  return new Promise((resolve, reject) => {
+    const u = new URL(proxyUrl);
+    const isHttpsProxy = u.protocol === "https:";
+    const mod = isHttpsProxy ? https : http;
+    const port = Number(u.port) || (isHttpsProxy ? 443 : 80);
+    const headers = { host: targetHost + ":" + targetPort, "proxy-connection": "keep-alive" };
+    if (u.username) {
+      const auth = decodeURIComponent(u.username) + ":" + decodeURIComponent(u.password || "");
+      headers["proxy-authorization"] = "Basic " + Buffer.from(auth).toString("base64");
+    }
+    const req = mod.request({ host: u.hostname, port, method: "CONNECT", path: targetHost + ":" + targetPort, headers }, (res) => {
+      if (res.statusCode !== 200) {
+        reject(new Error("代理 CONNECT 失败 " + res.statusCode));
+        res.resume();
+        return;
+      }
+      resolve(res.socket);
+    });
+    req.on("error", reject);
+    req.setTimeout(20000, () => req.destroy(new Error("代理连接超时")));
+    req.end();
+  });
+}
+
 function request(host, pathname, options) {
   const opts = options || {};
   const headers = Object.assign({ "accept": "application/json" }, opts.headers || {});
-  return new Promise((resolve, reject) => {
-    const req = https.request({ host, path: pathname, method: opts.method || "GET", headers }, (res) => {
-      const chunks = [];
-      res.on("data", (c) => chunks.push(c));
-      res.on("end", () => {
-        const text = Buffer.concat(chunks).toString("utf8");
-        try {
-          resolve({ json: JSON.parse(text), headers: res.headers, status: res.statusCode });
-        } catch (err) {
-          reject(new Error("响应非 JSON(" + res.statusCode + ") " + text.slice(0, 120)));
-        }
+  if (opts.body !== undefined) headers["content-length"] = Buffer.byteLength(opts.body);
+  const doRequest = (createConn) =>
+    new Promise((resolve, reject) => {
+      const reqOpts = { host, path: pathname, method: opts.method || "GET", headers };
+      if (createConn) {
+        reqOpts.createConnection = createConn;
+        reqOpts.agent = false;
+      }
+      const req = https.request(reqOpts, (res) => {
+        const chunks = [];
+        res.on("data", (c) => chunks.push(c));
+        res.on("end", () => {
+          const text = Buffer.concat(chunks).toString("utf8");
+          try {
+            resolve({ json: JSON.parse(text), headers: res.headers, status: res.statusCode });
+          } catch (err) {
+            reject(new Error("响应非 JSON(" + res.statusCode + ") " + text.slice(0, 120)));
+          }
+        });
       });
+      req.on("error", reject);
+      req.setTimeout(20000, () => req.destroy(new Error("请求超时")));
+      req.end(opts.body !== undefined ? opts.body : undefined);
     });
-    req.on("error", reject);
-    req.setTimeout(20000, () => req.destroy(new Error("请求超时")));
-    req.end();
-  });
+
+  // 配了代理就走隧道；没配直连
+  if (!CONFIG.proxy) return doRequest(null);
+  return proxyTunnel(CONFIG.proxy, host, 443).then((socket) =>
+    doRequest(() => tls.connect({ socket, servername: host }))
+  );
 }
 
 let requestImpl = request;
 
 /* ---------------------------- mtop 客户端 ---------------------------- */
 
+/** 把 SHANGOU_X5SEC 并入账号 Cookie（已存在则覆盖） */
+function withX5sec(cookie) {
+  const v = CONFIG.x5sec;
+  if (!v) return cookie;
+  const val = /^x5sec=/.test(v) ? v.slice(6) : v;
+  if (!val) return cookie;
+  const rest = cookie
+    .split(";")
+    .map((s) => s.trim())
+    .filter((s) => s && !s.startsWith("x5sec="));
+  rest.push("x5sec=" + val);
+  return rest.join("; ");
+}
+
 class Mtop {
   constructor(cookie, opt) {
-    this.cookie = String(cookie || "").trim();
+    this.cookie = withX5sec(String(cookie || "").trim());
     this.lat = Number((opt && opt.lat) || 0);
     this.lng = Number((opt && opt.lng) || 0);
     this.cityId = (opt && opt.cityId) || 0;
@@ -242,6 +354,23 @@ class Mtop {
     this.utdid = dev.utdid || "";
     this.eleUa = dev.eleUa || "";
     this.ua = dev.ua || "";
+    this.uid = "";
+    const uHit = /(?:^|;\s*)UTUSER=([^;]+)/.exec(this.cookie);
+    if (uHit) this.uid = uHit[1];
+    this.mp = CONFIG.mp;
+    if (this.mp) {
+      // 每个账号派生一份稳定的"安卓微信小程序设备"（与 App 的 iPad 指纹区分开）
+      const h = crypto.createHash("md5").update(this.cookie + "|mp").digest("hex");
+      const models = ["22081212C", "PHB110", "V2134A", "SM-S9080", "PJZ110", "LIO-AN00", "M2011K2C", "PGT-AN10"];
+      const vers = ["13", "12", "14", "11"];
+      const model = models[parseInt(h.slice(0, 2), 16) % models.length];
+      const aver = vers[parseInt(h.slice(2, 4), 16) % vers.length];
+      const appid = CONFIG.mpAppid;
+      const wxv = CONFIG.mpWxVer;
+      this.ua = "Mozilla/5.0 (Linux; Android " + aver + "; " + model + " Build/TKQ1.220829.002; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/107.0.0.0 Mobile Safari/537.36 XWEB/1160 MMWEBSDK/20230805 MicroMessenger/" + wxv + " WeChat/arm64 Weixin NetType/WIFI Language/zh_CN ABI/arm64 MiniProgramEnv/android";
+      this.utdid = (h + h).slice(0, 24);
+      this.eleUa = "RenderWay/miniProgram MiniAppId/" + appid + " MiniAppVersion/" + CONFIG.mpVersion + " DeviceId/" + (this.uid || "") + " AppName/Wechat Xiaomi/" + model + "/Android " + aver + " Wechat/" + wxv + " channel/wechat_app subChannel/wechat_app.default Longitude/" + this.lng.toFixed(4) + " Latitude/" + this.lat.toFixed(4);
+    }
     this.risky = false;        // 兼容旧判断：任一风控
     this.riskSign = false;     // 仅签到被拦
     this.riskClaim = false;    // 仅领奖被拦
@@ -295,9 +424,9 @@ class Mtop {
     for (let i = 0; i < 3; i += 1) {
       // 第一优先：业务接口（用户级令牌）
       try {
-        const res = await requestImpl(GATEWAY, bizPath, {
+        const res = await requestImpl(GATEWAY, bizPath, Object.assign({
           headers: this.headers({ "user-agent": this.ua || CONFIG.ua || UA }),
-        });
+        }, this.mp ? { method: "POST", body: "" } : {}));
         this.absorb(res.headers);
       } catch (err) {
         /* 网络抖动忽略，下一轮再试 */
@@ -307,9 +436,9 @@ class Mtop {
       // 兜底：公共接口（游客令牌，仅当业务接口完全拿不到令牌时用）
       if (i >= 1) {
         try {
-          const res = await requestImpl(GATEWAY, pubPath, {
+          const res = await requestImpl(GATEWAY, pubPath, Object.assign({
             headers: this.headers({ "user-agent": this.ua || CONFIG.ua || UA }),
-          });
+          }, this.mp ? { method: "POST", body: "" } : {}));
           this.absorb(res.headers);
         } catch (err) {
           /* 忽略 */
@@ -324,9 +453,18 @@ class Mtop {
   /** 统一构造请求头（带上真机令牌，缺一不可） */
   headers(extra) {
     const h = { "cookie": this.cookie, "accept": "application/json" };
-    if (this.umt) h["x-umt"] = this.umt;
+    if (this.umt && !this.mp) h["x-umt"] = this.umt;
     if (this.utdid) h["x-utdid"] = this.utdid;
     if (this.eleUa) h["x-ele-ua"] = this.eleUa;
+    if (this.mp) {
+      h["accept"] = "application/json,text/plain,*/*";
+      h["accept-language"] = "zh-CN,zh;q=0.9";
+      h["content-type"] = "application/x-www-form-urlencoded";
+      h["referer"] = "https://servicewechat.com/" + CONFIG.mpAppid + "/831/page-frame.html";
+      h["origin"] = "https://servicewechat.com";
+      h["x-tap"] = "wx";
+      if (this.uid) h["x-uid"] = this.uid;
+    }
     return Object.assign(h, extra || {});
   }
 
@@ -342,11 +480,73 @@ class Mtop {
     }
   }
 
+  /* ---- 平板桥接（原生 MtopService） ---- */
+  async bridgeCall(api, ver, data, o) {
+    const params = typeof data === "string" ? JSON.parse(data) : (data || {});
+    const reqBody = {
+      api: api,
+      ver: ver || "1.0",
+      params: params,
+      aladdin: o.aladdin || null,
+      asac: o.asac || null,
+    };
+    const base = String(CONFIG.bridge).replace(/\/+$/, "");
+    let j;
+    try {
+      const res = await fetch(base + "/call", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(reqBody),
+      });
+      j = await res.json();
+    } catch (e) {
+      return { ok: false, ret: "BRIDGE_DOWN::" + String((e && e.message) || e).slice(0, 80), raw: {}, data: {} };
+    }
+    if (!j || !j.ok) {
+      return { ok: false, ret: "BRIDGE_ERROR::" + String((j && j.err) || "unknown").slice(0, 120), raw: {}, data: {} };
+    }
+    const body = j.body || {};
+    const ret = Array.isArray(body.ret) ? body.ret[0] || "" : String(body.ret || "");
+    return { ok: ret.startsWith("SUCCESS"), ret: ret, raw: body, data: (body.data && body.data.data) || body.data || {} };
+  }
+
   /* ---- 请求 ---- */
   async call(api, ver, data, opt) {
     const o = opt || {};
-    const payload = typeof data === "string" ? data : JSON.stringify(data);
+    let payload = typeof data === "string" ? data : JSON.stringify(data);
+    if (this.mp && o.aladdin) {
+      // 小程序环境：aladdin 投放参数必须同时进 data（biz），否则 CLIENT_PARAM_ALADDIN_DEVICEINFO_ERROR
+      const base = typeof data === "string" ? JSON.parse(data) : data;
+      payload = JSON.stringify(Object.assign({}, base, {
+        platform: "android",
+        product: "eleme",
+        prodVersion: o.aladdin.prodVersion,
+        ttid: o.aladdin.ttid,
+        locationInfos: o.aladdin.locationInfos,
+      }));
+    }
     let last = null;
+
+    // 配了桥接 → 全部走 App 原生通道，不再走 H5 签名/滑块那条线
+    if (CONFIG.bridge) {
+      last = await this.bridgeCall(api, ver, data, o);
+      const bret = last.ret || "";
+      if (/SESSION_EXPIRED|NOT_LOGIN|USER_STATUS_ERROR/i.test(bret)) {
+        this.dead = true;
+        return last;
+      }
+      const brHit = isRisk(bret) || (!ALREADY_RE.test(bret) && /RISK_USER|FAIL_BIZ_USER_RISK|USER_RISK/.test(JSON.stringify(last.data).slice(0, 400)));
+      if (brHit) {
+        const isSignApi = /signin|sign\.component|signinfo/i.test(api);
+        const isClaimApi = /receiveprize/i.test(api);
+        if (isSignApi) this.riskSign = true;
+        else if (isClaimApi) { this.riskClaim = true; this.risky = true; }
+        else this.risky = true;
+        if (CONFIG.debug) log("[risk-bridge] " + api + " -> " + String(bret).slice(0, 70));
+      }
+      if (CONFIG.debug) log("[bridge] " + api + " -> " + String(bret).slice(0, 60));
+      return last;
+    }
 
     for (let attempt = 0; attempt < 3; attempt += 1) {
       const t = String(Date.now());
@@ -373,9 +573,10 @@ class Mtop {
 
       const headers = this.headers({ "user-agent": o.ua || this.ua || CONFIG.ua || UA });
       if (o.asac) headers.asac = o.asac;
+      if (this.mp) headers["x-eleme-requestid"] = crypto.randomBytes(16).toString("hex").toUpperCase() + "|" + t;
 
       this.requests += 1;
-      const res = await requestImpl(GATEWAY, pathname, { headers });
+      const res = await requestImpl(GATEWAY, pathname, this.mp ? { headers, method: "POST", body: "" } : { headers });
       this.absorb(res.headers);
 
       const body = res.json || {};
@@ -558,8 +759,29 @@ async function runTaskScene(client, scene, onProgress) {
     // 仍允许打点，领奖环节会自动跳过
   }
 
-  const first = await client.call(TASK.query, "1.0", body, { aladdin, ua: UA });
-  if (!first.ok) return { tasks: 0, done: 0, claimed: 0, reward: 0, note: first.ret.slice(0, 60) };
+  const first = await client.call(TASK.query, "1.0", body, { aladdin });
+  if (!first.ok) {
+    const ret = String(first.ret || "");
+    const punish = ((first.data && first.data.url) || "").toString();
+    if (/USER_VALIDATE/.test(ret)) {
+      // 打印一次性验证链接：在真机/浏览器打开并完成滑动，即可拿到 x5sec
+      if (punish && !CONFIG.x5sec) {
+        log("│ · 如需自动跑幸运星任务：把下面链接在手机/浏览器打开，完成滑动后");
+        log("│   把 Cookie 里的 x5sec 值填进环境变量 SHANGOU_X5SEC");
+        log("│   " + punish);
+      }
+      return {
+        tasks: 0, done: 0, claimed: 0, reward: 0,
+        needCaptcha: true,
+        captchaUrl: punish,
+        note: "任务接口要求人机验证（TMD滑块）",
+      };
+    }
+    if (/CLIENT_PARAM_ALADDIN/i.test(ret)) {
+      return { tasks: 0, done: 0, claimed: 0, reward: 0, note: "缺少 aladdin 投放参数（platform/ttid/locationInfos）" };
+    }
+    return { tasks: 0, done: 0, claimed: 0, reward: 0, note: ret.slice(0, 60) };
+  }
 
   const list = first.data.mlist || [];
   if (!list.length) {
@@ -685,8 +907,15 @@ async function runTaskScene(client, scene, onProgress) {
     return { tasks: list.length, done: acted, claimed: 0, reward: 0, note: "今日领奖已被风控，跳过" };
   }
   {
-    const second = await client.call(TASK.query, "1.0", body, { aladdin, ua: UA });
+    const second = await client.call(TASK.query, "1.0", body, { aladdin });
     const fresh = (second.data && second.data.mlist) || [];
+    if (CONFIG.debug) {
+      const st2 = fresh.map((t) => {
+        const s = (t.missionStageDTOS || [{}])[0] || {};
+        return (t.name || "").slice(0, 8) + "=" + (s.status || "?") + "/" + (s.rewardStatus || "?");
+      });
+      log("[claim-q] ok=" + second.ok + " ret=" + String(second.ret).slice(0, 40) + " n=" + fresh.length + " | " + st2.join(", ").slice(0, 500));
+    }
     for (const task of fresh) {
       const hit = stageState(task);
       if (!hit) continue;
@@ -721,6 +950,8 @@ async function runTaskScene(client, scene, onProgress) {
         claimBlocked += 1;
         if (CONFIG.debug) log("[risk-claim] " + (task.name || task.missionDefId) + " -> " + JSON.stringify(r.data).slice(0, 160));
         if (!client.umt) saveState({ prizeRisk: true });
+      } else if (CONFIG.debug) {
+        log("[claim-fail] " + (task.name || task.missionDefId) + " -> " + String(r.ret).slice(0, 70) + " | " + JSON.stringify(r.data).slice(0, 140));
       }
       // 领奖间隔：默认 2.2–3.1 秒（短窗口连领会被判 RISK_USER）
       await pace(CONFIG.pace.claim);
@@ -1036,7 +1267,17 @@ class Account {
       };
       log("│ · 开始幸运星任务…");
       const r1 = await runTaskScene(c, { bizScene: LUCKY.bizScene, collectionId: collection }, onProg);
-      if (!r1.tasks && r1.note && !DRY) push({ name: "任务诊断", text: String(r1.note).slice(0, 60), kind: "info" });
+      if (r1.needCaptcha && !DRY) {
+        push({
+          name: "幸运星任务",
+          text: CONFIG.x5sec
+            ? "滑块验证未通过（x5sec 已配置但可能过期，请重新获取）"
+            : "接口要求滑块验证；在内置浏览器手动过一次后把 x5sec 填进 SHANGOU_X5SEC 即可恢复",
+          kind: "warn",
+        });
+      } else if (!r1.tasks && r1.note && !DRY) {
+        push({ name: "任务诊断", text: String(r1.note).slice(0, 60), kind: "info" });
+      }
       await sleep(900);
       log("│ · 开始免单任务…");
       const r2 = await runTaskScene(c, { bizScene: ETMD.bizScene, collectionId: collectionId }, onProg);
@@ -1134,7 +1375,7 @@ async function p2pTaskInfo(client) {
     missionCollectionId: "3112",
     launchChannels: "[]",
   };
-  const r = await client.call(TASK.query, "1.0", body, { aladdin, ua: UA });
+  const r = await client.call(TASK.query, "1.0", body, { aladdin });
   const list = (r.data && r.data.mlist) || [];
   for (const t of list) {
     if (actionType(t) === "P2P") {
@@ -1342,6 +1583,8 @@ async function main() {
     log(JSON.stringify({
       SHANGOU_CK: masked(CONFIG.cookies), SHANGOU_UMT: masked(CONFIG.umt),
       SHANGOU_UTDID: CONFIG.utdid, SHANGOU_ELE_UA: masked(CONFIG.eleUa), SHANGOU_UA: CONFIG.ua,
+      SHANGOU_PROXY: masked(CONFIG.proxy),
+      SHANGOU_X5SEC: CONFIG.x5sec ? "已配置(" + CONFIG.x5sec.length + ")" : "未配置",
       SHANGOU_LAT: CONFIG.lat, SHANGOU_LNG: CONFIG.lng, SHANGOU_CITY_ID: CONFIG.cityId,
       SHANGOU_TASKS: CONFIG.tasks, SHANGOU_LOTTERY: CONFIG.lottery, SHANGOU_P2P: CONFIG.p2p,
       SHANGOU_DRAW_MAX: CONFIG.drawMax, SHANGOU_PUSH: CONFIG.push, SHANGOU_DELAY: CONFIG.delay,
@@ -1361,7 +1604,8 @@ async function main() {
   const hasUmt = accounts.filter((a) => a.client.umt).length;
   log("淘宝闪购每日任务 " + VERSION + " · " + accounts.length + " 个账号" + (DRY ? "（dry）" : "") +
     " · 设备令牌 " + (hasUmt ? hasUmt + "/" + accounts.length : "缺失（领奖会被判风险）") +
-    " · 节奏 " + (CONFIG.pace.view[0] / 1000) + "-" + (CONFIG.pace.view[1] / 1000) + "s");
+    " · 节奏 " + (CONFIG.pace.view[0] / 1000) + "-" + (CONFIG.pace.view[1] / 1000) + "s" +
+    (CONFIG.proxy ? " · 代理已启用" : ""));
   const summary = [];
   const delay = CONFIG.delay;
 
